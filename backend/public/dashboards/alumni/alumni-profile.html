@@ -2,44 +2,394 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Alumni Profile | Campus Connect</title>
-  <link rel="stylesheet" href="/css/style.css">
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,700;1,500&family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --navy:    #0e1320;
+      --navy-md: #151d2e;
+      --navy-lt: #1d2a40;
+      --navy-bd: #263349;
+      --cream:   #f5f0e8;
+      --cream-d: #e8e0d0;
+      --gold:    #c9a84c;
+      --gold-lt: #e4c97e;
+      --teal:    #2cb8a0;
+      --rose:    #e05c6f;
+      --muted:   #8a97ae;
+      --surface: #1a2538;
+      --card:    #1d2a40;
+      --border:  rgba(255,255,255,0.07);
+      --green:   #2cb87a;
+      --red:     #e05c6f;
+      --r: 16px;
+      --r-sm: 10px;
+    }
+
+    html, body {
+      height: 100%;
+      font-family: 'Outfit', sans-serif;
+      background: var(--navy);
+      color: var(--cream);
+      font-size: 15px;
+      line-height: 1.6;
+    }
+
+    a { text-decoration: none; color: inherit; }
+
+    .layout { display: flex; height: 100vh; overflow: hidden; }
+
+    /* ── SIDEBAR ── */
+    .sidebar {
+      width: 240px; min-width: 240px;
+      background: var(--navy-md);
+      border-right: 1px solid var(--border);
+      display: flex; flex-direction: column;
+      overflow-y: auto;
+    }
+
+    .brand {
+      padding: 28px 24px 24px;
+      border-bottom: 1px solid var(--border);
+      display: flex; align-items: center; gap: 12px;
+    }
+
+    .brand-icon {
+      width: 40px; height: 40px;
+      background: linear-gradient(135deg, var(--gold), #a07830);
+      border-radius: 11px;
+      display: flex; align-items: center; justify-content: center;
+      font-family: 'Playfair Display', serif;
+      font-size: 14px; font-weight: 700;
+      color: var(--navy);
+      flex-shrink: 0;
+    }
+
+    .brand-text { display: flex; flex-direction: column; }
+    .brand-name { font-size: 14px; font-weight: 600; color: var(--cream); }
+    .brand-sub  { font-size: 11px; color: var(--muted); letter-spacing: 0.5px; text-transform: uppercase; margin-top: 1px; }
+
+    .nav { flex: 1; padding: 20px 14px; display: flex; flex-direction: column; gap: 3px; }
+
+    .nav-section-label {
+      font-size: 10px; font-weight: 600; color: var(--muted);
+      text-transform: uppercase; letter-spacing: 1px;
+      padding: 10px 10px 6px;
+      margin-top: 8px;
+    }
+
+    .nav-link {
+      display: flex; align-items: center; gap: 10px;
+      padding: 10px 12px;
+      border-radius: var(--r-sm);
+      color: var(--muted);
+      font-size: 14px; font-weight: 500;
+      transition: background 0.15s, color 0.15s;
+    }
+
+    .nav-link:hover { background: rgba(255,255,255,0.05); color: var(--cream); }
+    .nav-link.active { background: rgba(201,168,76,0.15); color: var(--gold); }
+    .nav-link .icon { font-size: 15px; width: 20px; text-align: center; flex-shrink: 0; }
+
+    .sidebar-footer { padding: 14px; border-top: 1px solid var(--border); }
+
+    .logout-btn {
+      display: flex; align-items: center; gap: 10px;
+      padding: 10px 12px;
+      border-radius: var(--r-sm);
+      color: rgba(224,92,111,0.6);
+      font-size: 14px; font-weight: 500;
+      transition: background 0.15s, color 0.15s;
+    }
+    .logout-btn:hover { background: rgba(224,92,111,0.1); color: var(--red); }
+
+    /* ── MAIN ── */
+    .main { flex: 1; overflow-y: auto; display: flex; flex-direction: column; }
+
+    /* ── HERO ── */
+    .hero {
+      padding: 32px 40px 28px;
+      background: linear-gradient(135deg, #12243a 0%, #1a1530 100%);
+      border-bottom: 1px solid var(--border);
+      flex-shrink: 0;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hero::before {
+      content: '';
+      position: absolute; top: -60px; right: -60px;
+      width: 280px; height: 280px;
+      background: radial-gradient(circle, rgba(201,168,76,0.12) 0%, transparent 70%);
+      pointer-events: none;
+    }
+
+    .hero-inner { position: relative; z-index: 1; }
+
+    .hero-label {
+      display: inline-flex; align-items: center; gap: 6px;
+      background: rgba(201,168,76,0.12);
+      border: 1px solid rgba(201,168,76,0.25);
+      color: var(--gold);
+      font-size: 11px; font-weight: 600;
+      letter-spacing: 1px; text-transform: uppercase;
+      padding: 4px 10px;
+      border-radius: 20px;
+      margin-bottom: 12px;
+    }
+
+    .hero h1 {
+      font-family: 'Playfair Display', serif;
+      font-size: 30px; font-weight: 500;
+      color: var(--cream);
+      line-height: 1.2;
+    }
+
+    .hero h1 em { font-style: italic; color: var(--gold-lt); }
+    .hero p { color: var(--muted); font-size: 14px; margin-top: 6px; }
+
+    /* ── FORM AREA ── */
+    .form-wrap { padding: 32px 40px; display: flex; gap: 28px; align-items: flex-start; flex-wrap: wrap; }
+
+    /* ── AVATAR SIDEBAR ── */
+    .avatar-side {
+      width: 220px; flex-shrink: 0;
+    }
+
+    .avatar-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--r);
+      padding: 24px;
+      text-align: center;
+    }
+
+    .avatar-circle {
+      width: 80px; height: 80px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--gold), #a07830);
+      display: flex; align-items: center; justify-content: center;
+      font-family: 'Playfair Display', serif;
+      font-size: 32px;
+      color: var(--navy);
+      margin: 0 auto 14px;
+    }
+
+    .avatar-name { font-size: 15px; font-weight: 600; color: var(--cream); margin-bottom: 4px; }
+    .avatar-sub  { font-size: 12px; color: var(--muted); }
+
+    .avatar-divider { border: none; border-top: 1px solid var(--border); margin: 16px 0; }
+
+    .profile-stat { margin-bottom: 10px; }
+    .profile-stat .stat-label { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.5px; }
+    .profile-stat .stat-val { font-size: 13px; color: var(--cream); font-weight: 500; margin-top: 2px; }
+
+    /* ── FORM CARD ── */
+    .form-card {
+      flex: 1; min-width: 320px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--r);
+      padding: 28px 30px;
+    }
+
+    .form-section-title {
+      font-family: 'Playfair Display', serif;
+      font-size: 16px; font-weight: 500;
+      color: var(--cream);
+      margin-bottom: 20px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+      display: flex; align-items: center; gap: 8px;
+    }
+
+    .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 20px; }
+    .form-grid .full-width { grid-column: 1 / -1; }
+
+    .field { display: flex; flex-direction: column; gap: 5px; }
+
+    .field label {
+      font-size: 11px; font-weight: 600;
+      color: var(--muted);
+      text-transform: uppercase; letter-spacing: 0.4px;
+    }
+
+    .field input {
+      padding: 11px 14px;
+      border-radius: var(--r-sm);
+      border: 1px solid var(--border);
+      background: var(--navy-lt);
+      color: var(--cream);
+      font-family: 'Outfit', sans-serif;
+      font-size: 14px;
+      outline: none;
+      transition: border 0.2s, box-shadow 0.2s;
+    }
+
+    .field input::placeholder { color: var(--muted); }
+
+    .field input:focus {
+      border-color: var(--gold);
+      box-shadow: 0 0 0 3px rgba(201,168,76,0.1);
+    }
+
+    .save-btn {
+      width: 100%;
+      padding: 13px;
+      border-radius: var(--r-sm);
+      border: none;
+      background: linear-gradient(135deg, var(--gold), #a07830);
+      color: var(--navy);
+      font-weight: 700;
+      font-size: 15px;
+      cursor: pointer;
+      font-family: 'Outfit', sans-serif;
+      transition: opacity 0.2s, transform 0.2s;
+    }
+
+    .save-btn:hover { opacity: 0.9; transform: translateY(-1px); }
+
+    .save-msg {
+      margin-top: 14px;
+      font-weight: 600;
+      text-align: center;
+      font-size: 14px;
+      min-height: 22px;
+      padding: 8px;
+      border-radius: var(--r-sm);
+      transition: background 0.2s;
+    }
+
+    .save-msg.success {
+      color: var(--green);
+      background: rgba(44,184,122,0.08);
+    }
+
+    .save-msg.error {
+      color: var(--red);
+      background: rgba(224,92,111,0.08);
+    }
+
+    @media (max-width: 900px) {
+      .form-grid { grid-template-columns: 1fr; }
+      .avatar-side { width: 100%; }
+    }
+
+    @media (max-width: 700px) {
+      .sidebar { display: none; }
+      .hero { padding: 20px; }
+      .form-wrap { padding: 16px; }
+    }
+  </style>
 </head>
-<body class="dashboard-body">
+<body>
 <div class="layout">
+
   <aside class="sidebar">
-    <div class="logo-icon">AL</div>
-    <a href="/alumni/dashboard">🏠 Dashboard</a>
-    <a href="/alumni/profile-page">👤 My Profile</a>
-    <a href="/alumni/directory-page">📋 Directory</a>
-    <a href="/common/events/events.html">🎉 Events</a>
-    <a href="/logout">🚪 Logout</a>
+    <div class="brand">
+      <div class="brand-icon">CC</div>
+      <div class="brand-text">
+        <span class="brand-name">Campus Connect</span>
+        <span class="brand-sub">Alumni Portal</span>
+      </div>
+    </div>
+
+    <nav class="nav">
+      <span class="nav-section-label">Navigation</span>
+      <a href="/alumni/dashboard" class="nav-link">
+        <span class="icon">🏠</span> Dashboard
+      </a>
+      <a href="/alumni/profile-page" class="nav-link active">
+        <span class="icon">👤</span> My Profile
+      </a>
+      <a href="/common/events/events.html" class="nav-link">
+        <span class="icon">🎉</span> Events
+      </a>
+    </nav>
+
+    <div class="sidebar-footer">
+      <a href="/logout" class="logout-btn">
+        <span class="icon">🚪</span> Logout
+      </a>
+    </div>
   </aside>
 
-  <main class="dashboard">
-    <section class="greeting">
-      <h1>👤 Alumni Profile</h1>
-      <p>Keep your professional profile updated</p>
+  <main class="main">
+
+    <section class="hero">
+      <div class="hero-inner">
+        <div class="hero-label">✦ Alumni Profile</div>
+        <h1>Your <em>Professional</em> Profile</h1>
+        <p>Keep your details up to date and stay visible to the campus community</p>
+      </div>
     </section>
 
-    <div class="card" style="max-width:540px; flex:none; width:100%;">
-      <h2 style="margin-bottom:20px;">Edit Profile</h2>
-      <label style="color:var(--muted); font-size:13px;">Full Name</label>
-      <input id="full_name" placeholder="Full Name" style="width:100%; padding:12px; border-radius:10px; border:1px solid var(--border); margin-bottom:14px;">
-      <label style="color:var(--muted); font-size:13px;">Graduation Year</label>
-      <input type="number" id="graduation_year" placeholder="e.g. 2022" style="width:100%; padding:12px; border-radius:10px; border:1px solid var(--border); margin-bottom:14px;">
-      <label style="color:var(--muted); font-size:13px;">Degree</label>
-      <input id="degree" placeholder="e.g. B.Tech IT" style="width:100%; padding:12px; border-radius:10px; border:1px solid var(--border); margin-bottom:14px;">
-      <label style="color:var(--muted); font-size:13px;">Company</label>
-      <input id="company" placeholder="Current Company" style="width:100%; padding:12px; border-radius:10px; border:1px solid var(--border); margin-bottom:14px;">
-      <label style="color:var(--muted); font-size:13px;">Job Title</label>
-      <input id="job_title" placeholder="Job Title" style="width:100%; padding:12px; border-radius:10px; border:1px solid var(--border); margin-bottom:14px;">
-      <label style="color:var(--muted); font-size:13px;">Work Location</label>
-      <input id="work_location" placeholder="City, Country" style="width:100%; padding:12px; border-radius:10px; border:1px solid var(--border); margin-bottom:14px;">
-      <label style="color:var(--muted); font-size:13px;">LinkedIn URL</label>
-      <input id="linkedin" placeholder="https://linkedin.com/in/yourprofile" style="width:100%; padding:12px; border-radius:10px; border:1px solid var(--border); margin-bottom:20px;">
-      <button id="saveBtn">💾 Update Profile</button>
-      <p id="saveMsg" style="margin-top:10px; font-weight:600; text-align:center;"></p>
+    <div class="form-wrap">
+
+      <!-- AVATAR SIDEBAR -->
+      <div class="avatar-side">
+        <div class="avatar-card">
+          <div class="avatar-circle" id="avatarInitial">?</div>
+          <div class="avatar-name" id="avatarName">Your Name</div>
+          <div class="avatar-sub" id="avatarDegree">Alumni</div>
+          <hr class="avatar-divider">
+          <div class="profile-stat">
+            <div class="stat-label">Graduation Year</div>
+            <div class="stat-val" id="sideYear">—</div>
+          </div>
+          <div class="profile-stat">
+            <div class="stat-label">Company</div>
+            <div class="stat-val" id="sideCompany">—</div>
+          </div>
+          <div class="profile-stat">
+            <div class="stat-label">Location</div>
+            <div class="stat-val" id="sideLocation">—</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- FORM CARD -->
+      <div class="form-card">
+        <div class="form-section-title">✏️ Edit Profile</div>
+
+        <div class="form-grid">
+          <div class="field full-width">
+            <label>Full Name</label>
+            <input id="full_name" placeholder="Your full name" oninput="syncSidebar()">
+          </div>
+          <div class="field">
+            <label>Graduation Year</label>
+            <input type="number" id="graduation_year" placeholder="e.g. 2022" min="1990" max="2030" oninput="syncSidebar()">
+          </div>
+          <div class="field">
+            <label>Degree</label>
+            <input id="degree" placeholder="e.g. B.Tech CSE" oninput="syncSidebar()">
+          </div>
+          <div class="field">
+            <label>Current Company</label>
+            <input id="company" placeholder="Where do you work?" oninput="syncSidebar()">
+          </div>
+          <div class="field">
+            <label>Job Title</label>
+            <input id="job_title" placeholder="e.g. Software Engineer">
+          </div>
+          <div class="field">
+            <label>Work Location</label>
+            <input id="work_location" placeholder="e.g. Pune, India" oninput="syncSidebar()">
+          </div>
+          <div class="field full-width">
+            <label>LinkedIn URL</label>
+            <input id="linkedin" type="url" placeholder="https://linkedin.com/in/yourprofile">
+          </div>
+        </div>
+
+        <button class="save-btn" id="saveBtn">💾 Update Profile</button>
+        <p class="save-msg" id="saveMsg"></p>
+      </div>
+
     </div>
   </main>
 </div>

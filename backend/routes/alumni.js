@@ -16,9 +16,6 @@ router.get("/dashboard", alumniMiddleware, (req, res) =>
 router.get("/profile-page", alumniMiddleware, (req, res) =>
   res.sendFile(path.join(__dirname, "../public/dashboards/alumni/alumni-profile.html")));
 
-router.get("/directory-page", auth, (req, res) =>
-  res.sendFile(path.join(__dirname, "../public/dashboards/alumni/alumni-directory.html")));
-
 /* ── PROFILE ── */
 router.get("/profile", alumniMiddleware, async (req, res) => {
   try {
@@ -46,19 +43,41 @@ router.post("/profile/update", alumniMiddleware, async (req, res) => {
   } catch (e) { console.error(e); res.json({ success: false }); }
 });
 
-/* ── DIRECTORY ── */
-router.get("/directory", auth, async (req, res) => {
+/* ── SEARCH STUDENTS ── */
+// GET /alumni/students/search?q=<query>
+router.get("/students/search", alumniMiddleware, async (req, res) => {
   try {
+    const q = (req.query.q || "").trim();
+    if (!q) return res.json({ students: [] });
+
+    const like = `%${q}%`;
+
+    // FIXED: use db.promise().query() — column is `username` not `name`
     const [rows] = await db.promise().query(
-      "SELECT full_name, graduation_year, degree, company, job_title, work_location, linkedin FROM alumni_profiles ORDER BY graduation_year DESC"
+      `SELECT id, username AS name, email, prn, class_name, division, current_year
+       FROM users
+       WHERE role = 'student'
+         AND status = 'active'
+         AND (
+           username     LIKE ? OR
+           email        LIKE ? OR
+           prn          LIKE ? OR
+           class_name   LIKE ? OR
+           current_year LIKE ?
+         )
+       ORDER BY username ASC
+       LIMIT 30`,
+      [like, like, like, like, like]
     );
-    res.json(rows);
-  } catch (e) { res.json([]); }
+
+    return res.json({ students: rows });
+  } catch (err) {
+    console.error("[Search students]", err);
+    return res.status(500).json({ students: [], error: err.message });
+  }
 });
 
-/* ── DASHBOARD DATA
-   notices has no 'type' column — removed WHERE type='global'
-── */
+/* ── DASHBOARD DATA ── */
 router.get("/data", alumniMiddleware, async (req, res) => {
   const uid = req.session.user.id;
   try {
@@ -70,16 +89,19 @@ router.get("/data", alumniMiddleware, async (req, res) => {
       "SELECT COUNT(*) c FROM events WHERE event_date >= CURDATE()"
     );
 
-    /* notices has no type column — count all notices */
     const [[nc]] = await db.promise().query(
       "SELECT COUNT(*) c FROM notices"
+    );
+
+    // count this alumni's posted jobs
+    const [[jc]] = await db.promise().query(
+      "SELECT COUNT(*) c FROM alumni_jobs WHERE alumni_id=?", [uid]
     );
 
     const [events] = await db.promise().query(
       "SELECT title, event_date FROM events WHERE event_date >= CURDATE() ORDER BY event_date ASC LIMIT 5"
     );
 
-    /* notices — no type filter */
     const [notices] = await db.promise().query(
       "SELECT title FROM notices ORDER BY created_at DESC LIMIT 5"
     );
@@ -88,6 +110,7 @@ router.get("/data", alumniMiddleware, async (req, res) => {
       name:           profile?.username,
       upcomingEvents: ec.c,
       notices:        nc.c,
+      jobsPosted:     jc.c,
       events,
       noticeList:     notices
     });
@@ -95,20 +118,24 @@ router.get("/data", alumniMiddleware, async (req, res) => {
 });
 
 /* ── JOB POSTING ── */
+// FIXED: removed duplicate route, kept only this one with alumniMiddleware
+// Accepts JSON body: { company_name, job_title, job_description, application_link }
 router.post("/job/post", alumniMiddleware, async (req, res) => {
   const { company_name, job_title, job_description, location, salary_range, requirements, application_link } = req.body;
   const uid = req.session.user.id;
+
   if (!company_name || !job_title)
     return res.json({ success: false, message: "Company and job title required" });
+
   try {
     await db.promise().query(
       `INSERT INTO alumni_jobs
          (alumni_id, company_name, job_title, job_description, location, salary_range, requirements, application_link, status)
        VALUES (?,?,?,?,?,?,?,?,'approved')`,
-      [uid, company_name, job_title, job_description, location, salary_range, requirements, application_link]
+      [uid, company_name, job_title, job_description||"", location||"", salary_range||"", requirements||"", application_link||""]
     );
     res.json({ success: true });
-  } catch (e) { console.error(e); res.json({ success: false }); }
+  } catch (e) { console.error(e); res.json({ success: false, message: e.message }); }
 });
 
 router.get("/jobs/my", alumniMiddleware, async (req, res) => {

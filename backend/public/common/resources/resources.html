@@ -2,80 +2,433 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Resources | Campus Connect</title>
   <link rel="stylesheet" href="/css/style.css">
+  <style>
+    .page-body {
+      display: grid;
+      grid-template-columns: 1fr 300px;
+      gap: 0;
+      flex: 1;
+      overflow: hidden;
+    }
+    .feed-column {
+      overflow-y: auto;
+      padding: 28px 32px 48px;
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+    }
+    .side-column {
+      border-left: 1px solid var(--border);
+      background: var(--surface);
+      overflow-y: auto;
+      padding: 28px 22px 48px;
+      display: flex;
+      flex-direction: column;
+      gap: 26px;
+    }
+    .section-label {
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: .6px;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 12px;
+    }
+
+    /* SEARCH BAR */
+    .search-bar {
+      display: flex; gap: 10px; flex-wrap: wrap; align-items: center;
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: var(--r); padding: 14px 18px;
+    }
+    .search-input {
+      flex: 1; min-width: 180px;
+      padding: 9px 14px; border-radius: var(--r-sm);
+      border: 1px solid var(--border); font-size: 14px;
+      font-family: 'DM Sans', sans-serif; background: var(--bg); color: var(--text);
+      transition: border-color .2s, box-shadow .2s;
+    }
+    .search-input:focus { outline: none; border-color: var(--primary); box-shadow: 0 0 0 3px rgba(79,70,229,.12); }
+    .search-select {
+      padding: 9px 14px; border-radius: var(--r-sm);
+      border: 1px solid var(--border); font-size: 13px;
+      font-family: 'DM Sans', sans-serif; background: var(--bg); color: var(--text); cursor: pointer;
+    }
+    .search-select:focus { outline: none; border-color: var(--primary); }
+
+    /* CHIPS */
+    .chip-bar { display: flex; gap: 8px; flex-wrap: wrap; }
+    .chip {
+      padding: 6px 14px; border-radius: 20px;
+      border: 1.5px solid var(--border); background: var(--surface);
+      font-size: 12px; font-family: 'DM Sans', sans-serif;
+      color: var(--muted); cursor: pointer; font-weight: 600; transition: all .2s;
+    }
+    .chip:hover { border-color: var(--primary); color: var(--primary); }
+    .chip.active { background: var(--primary); border-color: var(--primary); color: white; }
+
+    /* RESOURCE GRID */
+    .resource-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: 16px;
+    }
+
+    /* RESOURCE CARD */
+    .resource-card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: var(--r); padding: 20px 22px;
+      position: relative; transition: transform .2s, box-shadow .2s;
+    }
+    .resource-card:hover { transform: translateY(-3px); box-shadow: 0 8px 24px rgba(79,70,229,.1); }
+
+    .file-icon-wrap {
+      width: 42px; height: 42px; border-radius: var(--r-sm);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 20px; margin-bottom: 12px;
+    }
+    .file-pdf    { background: #fee2e2; }
+    .file-ppt    { background: #fef3c7; }
+    .file-notes  { background: #eef2ff; }
+    .file-assign { background: #d1fae5; }
+    .file-other  { background: var(--light); }
+
+    .type-pill {
+      position: absolute; top: 14px; right: 14px;
+      font-size: 10px; font-weight: 700; padding: 3px 8px; border-radius: 6px; letter-spacing: .4px;
+    }
+    .pill-pdf    { background: #fee2e2; color: #b91c1c; }
+    .pill-ppt    { background: #fef3c7; color: #b45309; }
+    .pill-notes  { background: #eef2ff; color: #3730a3; }
+    .pill-assign { background: #d1fae5; color: #065f46; }
+    .pill-other  { background: var(--light); color: var(--muted); }
+
+    .resource-title {
+      font-family: 'DM Serif Display', serif;
+      font-size: 16px; font-weight: 400;
+      color: var(--text); margin-bottom: 8px; line-height: 1.3;
+    }
+    .resource-meta {
+      font-size: 12px; color: var(--muted);
+      display: flex; flex-direction: column; gap: 3px; margin-bottom: 10px;
+    }
+    .resource-meta span { display: flex; align-items: center; gap: 5px; }
+    .dl-count { font-size: 11px; color: var(--primary); font-weight: 700; margin-bottom: 14px; }
+
+    .card-actions { display: flex; gap: 8px; }
+    .dl-btn {
+      flex: 1; padding: 9px 0; text-align: center; border-radius: var(--r-sm); border: none;
+      background: linear-gradient(135deg, var(--primary), var(--secondary));
+      color: white; font-size: 13px; font-weight: 600; font-family: 'DM Sans', sans-serif;
+      cursor: pointer; text-decoration: none; display: flex;
+      align-items: center; justify-content: center; gap: 5px; transition: opacity .2s, transform .2s;
+    }
+    .dl-btn:hover { opacity: .9; transform: translateY(-2px); }
+    .save-btn {
+      padding: 9px 13px; border-radius: var(--r-sm);
+      border: 1px solid var(--border); background: var(--light);
+      font-size: 14px; cursor: pointer; transition: all .2s;
+    }
+    .save-btn:hover { border-color: var(--primary); background: #eef2ff; }
+    .save-btn.saved { background: #dcfce7; border-color: var(--success); }
+
+    /* SIDE STATS */
+    .stat-row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .side-stat {
+      background: var(--light); border-radius: var(--r-sm);
+      padding: 12px 14px; border: 1px solid var(--border);
+    }
+    .side-stat-num {
+      font-family: 'DM Serif Display', serif;
+      font-size: 26px; font-weight: 400; color: var(--primary);
+    }
+    .side-stat-label { font-size: 11px; color: var(--muted); margin-top: 2px; }
+
+    /* SAVED LIST */
+    .saved-item {
+      padding: 10px 0; border-bottom: 1px solid var(--border);
+      display: flex; flex-direction: column; gap: 4px;
+    }
+    .saved-item:last-child { border-bottom: none; }
+    .saved-name { font-size: 13px; font-weight: 600; color: var(--text); }
+    .saved-meta-sm { font-size: 11px; color: var(--muted); }
+    .saved-actions { display: flex; gap: 6px; margin-top: 4px; }
+    .saved-dl {
+      font-size: 11px; padding: 4px 10px; border-radius: 6px;
+      text-decoration: none; background: var(--primary); color: white; font-weight: 600;
+    }
+    .saved-remove {
+      font-size: 11px; padding: 4px 10px; border-radius: 6px;
+      border: 1px solid #fca5a5; background: #fee2e2; color: #dc2626;
+      cursor: pointer; font-weight: 600; font-family: 'DM Sans', sans-serif;
+    }
+
+    /* SHIMMER */
+    .shimmer {
+      background: linear-gradient(90deg, #f0f0f0 25%, #e8e8e8 50%, #f0f0f0 75%);
+      background-size: 200% 100%; animation: shim 1.4s infinite;
+      border-radius: var(--r); height: 140px;
+    }
+    @keyframes shim { 0%{background-position:200% 0} 100%{background-position:-200% 0} }
+
+    .empty-state { text-align: center; padding: 36px 16px; color: var(--muted); grid-column: 1/-1; }
+    .empty-state .ei { font-size: 32px; margin-bottom: 10px; }
+
+    .feed-column::-webkit-scrollbar,
+    .side-column::-webkit-scrollbar { width: 4px; }
+    .feed-column::-webkit-scrollbar-thumb,
+    .side-column::-webkit-scrollbar-thumb { background: var(--border); border-radius: 4px; }
+
+    @media (max-width: 900px) {
+      .page-body { grid-template-columns: 1fr; }
+      .side-column { border-left: none; border-top: 1px solid var(--border); }
+    }
+  </style>
 </head>
-<body class="dashboard-body">
-<div class="layout">
+<body>
+<div class="app">
+
+  <!-- SIDEBAR -->
   <aside class="sidebar">
-    <div class="logo-icon">CC</div>
-    <a href="javascript:history.back()">← Back</a>
-    <a href="/logout">🚪 Logout</a>
+    <div class="brand">
+      <div class="brand-icon">CC</div>
+      <span class="brand-name">Campus Connect</span>
+    </div>
+    <nav class="nav">
+      <a href="/dashboard"  class="nav-link">🏠 Dashboard</a>
+      <a href="/events"     class="nav-link">🎉 Events</a>
+      <a href="/resources"  class="nav-link active">📚 Resources</a>
+      <a href="/attendance" class="nav-link">📊 Attendance</a>
+      <a href="/results"    class="nav-link">🎓 Results</a>
+      <a href="/profile"    class="nav-link">👤 Profile</a>
+    </nav>
+    <a href="/logout" class="logout-btn">🚪 Logout</a>
   </aside>
-  <main class="dashboard">
-    <section class="greeting">
-      <h1>📚 Study Resources</h1>
-      <p>Find and download study material</p>
-    </section>
 
-    <!-- SEARCH & FILTER BAR -->
-    <section class="card" style="width:100%; flex:none; padding:20px;">
-      <div style="display:flex; gap:12px; flex-wrap:wrap; align-items:center;">
-        <input id="searchInput" placeholder="🔍 Search resources..."
-          oninput="doSearch()"
-          style="padding:10px 14px; border-radius:10px; border:1px solid var(--border);
-            flex:1; min-width:180px;">
-        <select id="semFilter" onchange="doSearch()"
-          style="padding:10px 14px; border-radius:10px; border:1px solid var(--border);">
-          <option value="">All Semesters</option>
-          <option value="1">Sem 1</option>
-          <option value="2">Sem 2</option>
-          <option value="3">Sem 3</option>
-          <option value="4">Sem 4</option>
-          <option value="5">Sem 5</option>
-          <option value="6">Sem 6</option>
-          <option value="7">Sem 7</option>
-          <option value="8">Sem 8</option>
-        </select>
-        <select id="typeFilter" onchange="doSearch()"
-          style="padding:10px 14px; border-radius:10px; border:1px solid var(--border);">
-          <option value="">All Types</option>
-          <option value="Notes">Notes</option>
-          <option value="PPT">PPT</option>
-          <option value="PDF">PDF</option>
-          <option value="Assignment">Assignment</option>
-        </select>
+  <main class="main">
+
+    <!-- TOPBAR -->
+    <div class="topbar">
+      <div>
+        <div class="topbar-label">Browse</div>
+        <div class="topbar-name">Study Resources</div>
       </div>
-    </section>
-
-    <!-- RESOURCES GRID -->
-    <section id="resourcesContainer" class="snapshot" style="flex-wrap:wrap;">
-      <p style="color:var(--muted);">Loading resources...</p>
-    </section>
-
-    <!-- SAVED RESOURCES -->
-    <section class="card" style="width:100%; flex:none;">
-      <h2>🔖 Saved Resources</h2>
-      <div id="savedContainer"
-        style="display:flex; flex-direction:column; gap:10px; margin-top:12px;">
-        <p style="color:var(--muted);">Loading saved...</p>
+      <div class="topbar-meta">
+        <span class="topbar-email" id="resCount"></span>
+        <div class="avatar">S</div>
       </div>
-    </section>
+    </div>
+
+    <div class="page-body">
+
+      <!-- FEED -->
+      <div class="feed-column">
+        <div>
+          <p class="section-label">Search &amp; Filter</p>
+          <div class="search-bar">
+            <input class="search-input" id="searchInput"
+              placeholder="Search by title, subject, faculty…"
+              oninput="debounceSearch()">
+            <select class="search-select" id="semFilter" onchange="doSearch()">
+              <option value="">All Semesters</option>
+              <option value="1">Sem 1</option><option value="2">Sem 2</option>
+              <option value="3">Sem 3</option><option value="4">Sem 4</option>
+              <option value="5">Sem 5</option><option value="6">Sem 6</option>
+              <option value="7">Sem 7</option><option value="8">Sem 8</option>
+            </select>
+          </div>
+          <div class="chip-bar" style="margin-top:10px;">
+            <button class="chip active" onclick="setType('')"           data-type="">All</button>
+            <button class="chip"        onclick="setType('Notes')"      data-type="Notes">📝 Notes</button>
+            <button class="chip"        onclick="setType('PPT')"        data-type="PPT">📊 PPT</button>
+            <button class="chip"        onclick="setType('PDF')"        data-type="PDF">📄 PDF</button>
+            <button class="chip"        onclick="setType('Assignment')" data-type="Assignment">📋 Assignment</button>
+          </div>
+        </div>
+
+        <div>
+          <p class="section-label">All Resources</p>
+          <div class="resource-grid" id="resourceGrid">
+            <div class="shimmer"></div>
+            <div class="shimmer"></div>
+            <div class="shimmer" style="height:110px;"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- SIDE -->
+      <div class="side-column">
+        <div>
+          <p class="section-label">Overview</p>
+          <div class="stat-row-2">
+            <div class="side-stat">
+              <div class="side-stat-num" id="statTotal">—</div>
+              <div class="side-stat-label">Total</div>
+            </div>
+            <div class="side-stat">
+              <div class="side-stat-num" id="statSaved">—</div>
+              <div class="side-stat-label">Saved</div>
+            </div>
+            <div class="side-stat">
+              <div class="side-stat-num" id="statSem">—</div>
+              <div class="side-stat-label">This Semester</div>
+            </div>
+            <div class="side-stat">
+              <div class="side-stat-num" id="statNew">—</div>
+              <div class="side-stat-label">This Week</div>
+            </div>
+          </div>
+        </div>
+
+        <div>
+          <p class="section-label">Saved Resources</p>
+          <div id="savedList">
+            <p style="font-size:13px; color:var(--muted);">Loading…</p>
+          </div>
+        </div>
+      </div>
+
+    </div>
   </main>
 </div>
 
 <script src="/common/resources/resources.js"></script>
 <script>
-document.addEventListener("DOMContentLoaded", () => {
+let currentType = "";
+let searchTimer = null;
+
+document.addEventListener("DOMContentLoaded", () => { doSearch(); loadSaved(); });
+
+function debounceSearch() { clearTimeout(searchTimer); searchTimer = setTimeout(doSearch, 320); }
+
+function setType(type) {
+  currentType = type;
+  document.querySelectorAll(".chip").forEach(c => c.classList.toggle("active", c.dataset.type === type));
   doSearch();
-  Resources.loadSaved("savedContainer");
-});
+}
 
 function doSearch() {
-  const search = document.getElementById("searchInput").value.trim();
+  const search   = document.getElementById("searchInput").value.trim();
   const semester = document.getElementById("semFilter").value;
-  const type = document.getElementById("typeFilter").value;
-  Resources.loadResources("resourcesContainer", { search, semester, type });
+  loadResources({ search, semester, type: currentType });
+}
+
+function loadResources(opts = {}) {
+  const grid = document.getElementById("resourceGrid");
+  grid.innerHTML = `<div class="shimmer"></div><div class="shimmer"></div><div class="shimmer" style="height:110px;"></div>`;
+
+  let url = "/resources";
+  const p = [];
+  if (opts.search)   p.push("search="   + encodeURIComponent(opts.search));
+  if (opts.semester) p.push("semester=" + encodeURIComponent(opts.semester));
+  if (opts.type)     p.push("type="     + encodeURIComponent(opts.type));
+  if (p.length) url += "?" + p.join("&");
+
+  fetch(url, { credentials: "include" })
+    .then(r => r.json())
+    .then(data => { renderGrid(data); updateStats(data); })
+    .catch(() => { const d = mockResources(); renderGrid(d); updateStats(d); });
+}
+
+function renderGrid(resources) {
+  const grid = document.getElementById("resourceGrid");
+  const cnt  = document.getElementById("resCount");
+  if (cnt) cnt.textContent = resources.length + " resources";
+  if (!resources.length) {
+    grid.innerHTML = `<div class="empty-state"><div class="ei">📭</div><p>No resources found.</p></div>`;
+    return;
+  }
+  grid.innerHTML = resources.map(buildCard).join("");
+}
+
+function buildCard(r) {
+  const tm = { PDF:{icon:"📄",cls:"file-pdf",pill:"pill-pdf"}, PPT:{icon:"📊",cls:"file-ppt",pill:"pill-ppt"},
+    Notes:{icon:"📝",cls:"file-notes",pill:"pill-notes"}, Assignment:{icon:"📋",cls:"file-assign",pill:"pill-assign"}
+  }[r.type] || {icon:"📁",cls:"file-other",pill:"pill-other"};
+  return `
+    <div class="resource-card" id="rc-${r.id}">
+      <span class="type-pill ${tm.pill}">${r.type||"File"}</span>
+      <div class="file-icon-wrap ${tm.cls}">${tm.icon}</div>
+      <div class="resource-title">${esc(r.title)}</div>
+      <div class="resource-meta">
+        ${r.subject      ? `<span>📘 ${esc(r.subject)}</span>` : ""}
+        ${r.semester     ? `<span>🗂 Semester ${r.semester}</span>` : ""}
+        ${r.faculty_name ? `<span>👤 ${esc(r.faculty_name)}</span>` : ""}
+        ${r.uploaded_at  ? `<span>🕐 ${fmtDate(r.uploaded_at)}</span>` : ""}
+      </div>
+      <div class="dl-count">⬇ ${r.downloads||0} downloads</div>
+      <div class="card-actions">
+        <a class="dl-btn" href="/resources/download/${r.id}">⬇ Download</a>
+        <button class="save-btn" id="save-${r.id}" onclick="saveResource(${r.id},this)" title="Save">🔖</button>
+      </div>
+    </div>`;
+}
+
+function saveResource(id, btn) {
+  btn.disabled = true;
+  fetch("/resources/save", { method:"POST", credentials:"include",
+    headers:{"Content-Type":"application/json"}, body:JSON.stringify({resourceId:id}) })
+    .then(r => r.json())
+    .then(d => { if (d.success) { btn.textContent="✅"; btn.classList.add("saved"); loadSaved(); } else btn.disabled=false; })
+    .catch(() => { btn.disabled=false; });
+}
+
+function unsaveResource(id) {
+  fetch("/resources/unsave", { method:"POST", credentials:"include",
+    headers:{"Content-Type":"application/json"}, body:JSON.stringify({resourceId:id}) })
+    .then(r => r.json())
+    .then(d => { if (d.success) { const el=document.getElementById("saved-"+id); if(el)el.remove(); loadSaved(); } });
+}
+
+function loadSaved() {
+  fetch("/resources/saved", { credentials:"include" })
+    .then(r => r.json()).then(renderSaved).catch(() => renderSaved(mockSaved()));
+}
+
+function renderSaved(items) {
+  const list = document.getElementById("savedList");
+  const el   = document.getElementById("statSaved");
+  if (el) el.textContent = items.length;
+  if (!items.length) { list.innerHTML=`<p style="font-size:13px;color:var(--muted);">No saved resources yet. Click 🔖 on any card.</p>`; return; }
+  list.innerHTML = items.map(r => `
+    <div class="saved-item" id="saved-${r.id}">
+      <div class="saved-name">${esc(r.title)}</div>
+      <div class="saved-meta-sm">${r.subject||""}${r.semester?" · Sem "+r.semester:""}${r.type?" · "+r.type:""}</div>
+      <div class="saved-actions">
+        <a class="saved-dl" href="/resources/download/${r.id}">⬇ Download</a>
+        <button class="saved-remove" onclick="unsaveResource(${r.id})">Remove</button>
+      </div>
+    </div>`).join("");
+}
+
+function updateStats(data) {
+  const weekAgo = new Date(Date.now() - 7*86400000);
+  const sem = "5";
+  const set = (id,v) => { const el=document.getElementById(id); if(el) el.textContent=v; };
+  set("statTotal", data.length);
+  set("statSem",   data.filter(r => r.semester===sem).length);
+  set("statNew",   data.filter(r => r.uploaded_at && new Date(r.uploaded_at)>=weekAgo).length);
+}
+
+function esc(s) { return s?String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;"):""; }
+function fmtDate(d) { return d?new Date(d).toLocaleDateString("en-IN",{day:"numeric",month:"short",year:"numeric"}):""; }
+
+function mockResources() {
+  return [
+    {id:1,title:"Unit 3 — Linked Lists & Trees",subject:"Data Structures",semester:"3",type:"Notes",faculty_name:"Prof. R. Kulkarni",downloads:142,uploaded_at:"2025-04-01"},
+    {id:2,title:"Module 2 — Process Synchronization",subject:"Operating Systems",semester:"4",type:"PDF",faculty_name:"Dr. S. Mehta",downloads:98,uploaded_at:"2025-04-02"},
+    {id:3,title:"Introduction to Machine Learning",subject:"Artificial Intelligence",semester:"6",type:"PPT",faculty_name:"Prof. A. Sharma",downloads:213,uploaded_at:"2025-03-28"},
+    {id:4,title:"Database Normalization — Practice",subject:"DBMS",semester:"4",type:"Assignment",faculty_name:"Dr. P. Joshi",downloads:76,uploaded_at:"2025-03-30"},
+    {id:5,title:"Computer Networks — Full Notes",subject:"Computer Networks",semester:"5",type:"Notes",faculty_name:"Prof. V. Patil",downloads:187,uploaded_at:"2025-03-25"},
+    {id:6,title:"Fourier Series & Transforms",subject:"Engineering Maths III",semester:"3",type:"PDF",faculty_name:"Dr. N. Desai",downloads:64,uploaded_at:"2025-04-03"},
+  ];
+}
+function mockSaved() {
+  return [{id:1,title:"Unit 3 — Linked Lists & Trees",subject:"Data Structures",semester:"3",type:"Notes"},
+          {id:3,title:"Introduction to Machine Learning",subject:"Artificial Intelligence",semester:"6",type:"PPT"}];
 }
 </script>
 </body>

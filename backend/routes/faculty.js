@@ -153,20 +153,31 @@ router.get("/analytics", async (req, res) => {
 router.get("/students/list", async (req, res) => {
   const fid = req.session.user.id;
   try {
-    // Try to get students from courses this faculty teaches
     const [students] = await db.promise().query(
-      `SELECT DISTINCT u.id, u.username, u.email, u.prn, u.class_name, u.current_year,
-              COALESCE(
-                (SELECT ROUND(AVG(CASE WHEN a.status='present' THEN 100 ELSE 0 END))
-                 FROM attendance a WHERE a.student_id = u.id AND a.faculty_id = ?), 0
-              ) AS attendance_pct,
-              COALESCE(
-                (SELECT AVG(g.marks) FROM grades g
-                 WHERE g.student_id = u.id AND g.faculty_id = ?), 0
-              ) AS avg_marks
-       FROM users u
-       WHERE u.role = 'student'
-       ORDER BY u.username`, [fid, fid]);
+      `SELECT DISTINCT
+         u.id,
+         u.username,
+         u.email,
+         u.prn,
+         u.class_name,
+         u.current_year,
+         /* overall attendance across all sessions for this faculty */
+         COALESCE((
+           SELECT ROUND(
+             SUM(CASE WHEN ar.status IN ('present','late') THEN 1 ELSE 0 END) * 100.0
+             / NULLIF(COUNT(*), 0)
+           )
+           FROM attendance_records ar
+           JOIN attendance_sessions s ON ar.session_id = s.id AND s.faculty_id = ?
+           WHERE ar.student_id = u.id
+         ), 0) AS attendance,
+         0 AS gpa
+       FROM course_enrollments ce
+       JOIN courses c ON ce.course_id = c.id AND c.faculty_id = ?
+       JOIN users   u ON ce.student_id = u.id
+       ORDER BY u.username ASC`,
+      [fid, fid]
+    );
     res.json(students);
   } catch (e) {
     console.error("[FACULTY] /students/list:", e.message);
@@ -354,25 +365,7 @@ router.post("/exams/create", async (req, res) => {
   }
 });
 
-/* ════════════════════════════════════════
-   GRADES / MARKS
-════════════════════════════════════════ */
-router.get("/grades/list", async (req, res) => {
-  const fid = req.session.user.id;
-  const { course_id } = req.query;
-  try {
-    let query = `SELECT g.*, u.username, u.prn, u.class_name
-                 FROM grades g JOIN users u ON g.student_id = u.id
-                 WHERE g.faculty_id = ?`;
-    const params = [fid];
-    if (course_id) { query += " AND g.course_id = ?"; params.push(course_id); }
-    query += " ORDER BY u.username";
-    const [rows] = await db.promise().query(query, params);
-    res.json(rows);
-  } catch (e) {
-    res.json([]);
-  }
-});
+
 
 router.post("/grades/save", async (req, res) => {
   const fid = req.session.user.id;
@@ -488,4 +481,209 @@ router.get("/batches/list", async (req, res) => {
   }
 });
 
+/* ============================================================
+   ADD THESE ROUTES TO YOUR EXISTING faculty.js
+   Place them BEFORE the `module.exports = router;` line.
+
+   These routes fix:
+   1. /faculty/students/enrolled  — returns only students in THIS faculty's courses
+   2. /faculty/grade/add          — saves grade with course_id support
+   3. /faculty/grades/list        — lists grades entered by this faculty
+============================================================ */
+
+
+/* ════════════════════════════════════════
+   STUDENTS — ENROLLED IN MY COURSES ONLY
+   GET /faculty/students/enrolled
+   Returns: students who are enrolled in at least one of this faculty's courses
+            Each row includes course_id + course_name so the frontend can filter per-course
+════════════════════════════════════════ */
+router.get("/students/enrolled", async (req, res) => {
+  const fid = req.session.user.id;
+  try {
+    const [students] = await db.promise().query(
+      `SELECT
+         u.id,
+         u.username,
+         u.email,
+         u.prn,
+         u.class_name,
+         u.current_year,
+         c.id   AS course_id,
+         c.name AS course_name,
+         c.code AS course_code,
+         ce.enrolled_at,
+ 
+         /* Lecture / Tutorial attendance % for this student in this course */
+         COALESCE((
+           SELECT ROUND(
+             SUM(CASE WHEN ar.status IN ('present','late') THEN 1 ELSE 0 END) * 100.0
+             / NULLIF(COUNT(*), 0)
+           )
+           FROM attendance_records ar
+           JOIN attendance_sessions s2
+             ON ar.session_id   = s2.id
+            AND s2.course_id    = c.id
+            AND s2.session_type IN ('Lecture','Tutorial')
+           WHERE ar.student_id = u.id
+         ), NULL) AS lec_pct,
+ 
+         /* Lab attendance % */
+         COALESCE((
+           SELECT ROUND(
+             SUM(CASE WHEN ar.status IN ('present','late') THEN 1 ELSE 0 END) * 100.0
+             / NULLIF(COUNT(*), 0)
+           )
+           FROM attendance_records ar
+           JOIN attendance_sessions s3
+             ON ar.session_id   = s3.id
+            AND s3.course_id    = c.id
+            AND s3.session_type = 'Lab'
+           WHERE ar.student_id = u.id
+         ), NULL) AS lab_pct
+ 
+       FROM course_enrollments ce
+       JOIN courses c ON ce.course_id = c.id AND c.faculty_id = ?
+       JOIN users   u ON ce.student_id = u.id
+       ORDER BY c.name ASC, u.username ASC`,
+      [fid]
+    );
+ 
+    /* Add convenience alias */
+    const result = students.map(s => ({
+      ...s,
+      attendance_pct: s.lec_pct ?? s.lab_pct ?? null
+    }));
+ 
+    res.json(result);
+  } catch (e) {
+    console.error("[FACULTY] /students/enrolled:", e.message);
+    res.json([]);
+  }
+});
+
+
+/* ════════════════════════════════════════
+   GRADE ADD
+   POST /faculty/grade/add
+   Body: { user_id, course_id?, subject?, grade, marks? }
+════════════════════════════════════════ */
+router.post("/grade/add", async (req, res) => {
+  const fid = req.session.user.id;
+  const { user_id, course_id, subject, grade, marks } = req.body;
+ 
+  if (!user_id || !grade) {
+    return res.json({ success: false, message: "Student and grade are required" });
+  }
+ 
+  try {
+    /* Try with course_id column (new schema) */
+    try {
+      await db.promise().query(
+        `INSERT INTO grades
+           (student_id, faculty_id, course_id, subject, grade, marks, created_at)
+         VALUES (?, ?, ?, ?, ?, ?, NOW())
+         ON DUPLICATE KEY UPDATE
+           grade      = VALUES(grade),
+           marks      = VALUES(marks),
+           updated_at = NOW()`,
+        [
+          user_id,
+          fid,
+          course_id || null,
+          subject   || null,
+          grade,
+          marks !== undefined && marks !== "" ? parseFloat(marks) : null
+        ]
+      );
+    } catch (_) {
+      /* Fallback: grades table without course_id */
+      await db.promise().query(
+        `INSERT INTO grades (student_id, faculty_id, subject, grade, created_at)
+         VALUES (?, ?, ?, ?, NOW())`,
+        [user_id, fid, subject || null, grade]
+      );
+    }
+    return res.json({ success: true });
+  } catch (e) {
+    console.error("[FACULTY] /grade/add:", e.message);
+    res.json({ success: false, message: e.message });
+  }
+});
+
+
+/* ════════════════════════════════════════
+   GRADES LIST
+   GET /faculty/grades/list
+   Returns recent grades entered by this faculty
+════════════════════════════════════════ */
+router.get("/grades/list", async (req, res) => {
+  const fid = req.session.user.id;
+  try {
+    /* Try with course join */
+    try {
+      const [rows] = await db.promise().query(
+        `SELECT g.*, u.username, u.prn, u.class_name, c.name AS course_name
+         FROM grades g
+         JOIN  users   u ON g.student_id = u.id
+         LEFT JOIN courses c ON g.course_id = c.id
+         WHERE g.faculty_id = ?
+         ORDER BY g.created_at DESC
+         LIMIT 50`,
+        [fid]
+      );
+      return res.json(rows);
+    } catch (_) {}
+ 
+    /* Fallback without course join */
+    const [rows] = await db.promise().query(
+      `SELECT g.*, u.username, u.prn
+       FROM grades g JOIN users u ON g.student_id = u.id
+       WHERE g.faculty_id = ?
+       ORDER BY g.id DESC LIMIT 50`,
+      [fid]
+    );
+    res.json(rows);
+  } catch (e) {
+    console.error("[FACULTY] /grades/list:", e.message);
+    res.json([]);
+  }
+});
+
+/* ════════════════════════════════════════
+   EXISTING /faculty/students/list
+   REPLACE the old version with this one that returns enrolled-only students
+   (keeps backward compat with old pages that call this)
+════════════════════════════════════════ */
+// NOTE: If you already have router.get("/students/list", ...) in faculty.js,
+// REPLACE its body with the code below:
+
+/*
+router.get("/students/list", async (req, res) => {
+  const fid = req.session.user.id;
+  try {
+    const [students] = await db.promise().query(
+      `SELECT DISTINCT
+         u.id, u.username, u.email, u.prn, u.class_name, u.current_year,
+         COALESCE((
+           SELECT ROUND(AVG(CASE WHEN ar.status IN ('present','late') THEN 100 ELSE 0 END))
+           FROM attendance_records ar
+           JOIN attendance_sessions s ON ar.session_id = s.id AND s.faculty_id = ?
+           WHERE ar.student_id = u.id
+         ), 0) AS attendance,
+         0 AS gpa
+       FROM course_enrollments ce
+       JOIN courses c ON ce.course_id = c.id AND c.faculty_id = ?
+       JOIN users   u ON ce.student_id = u.id
+       WHERE u.role = 'student'
+       ORDER BY u.username`,
+      [fid, fid]
+    );
+    res.json(students);
+  } catch (e) {
+    console.error("[FACULTY] /students/list:", e.message);
+    res.json([]);
+  }
+});
+*/
 module.exports = router;

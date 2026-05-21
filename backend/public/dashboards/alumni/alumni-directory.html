@@ -2,33 +2,97 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Alumni Directory | Campus Connect</title>
-  <link rel="stylesheet" href="/css/style.css">
-</head>
-<body class="dashboard-body">
-<div class="layout">
-  <aside class="sidebar">
-    <div class="logo-icon">AL</div>
-    <a href="/alumni/dashboard">🏠 Dashboard</a>
-    <a href="/alumni/profile-page">👤 My Profile</a>
-    <a href="/common/events/events.html">🎉 Events</a>
-    <a href="/alumni/directory-page">📋 Directory</a>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600;700&family=DM+Serif+Display:ital@0;1&display=swap" rel="stylesheet">
+  <style>
+    *,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+    :root{
+      --indigo:#4f46e5;--indigo-d:#3730a3;--violet:#7c3aed;--teal:#0d9488;
+      --sidebar:#0f172a;--bg:#f8f7f4;--surface:#ffffff;--border:#e8e5df;
+      --text:#1a1a2e;--muted:#6b7280;--light:#f1f0ec;
+      --primary:#4f46e5;--secondary:#7c3aed;--r:14px;--r-sm:8px;
+    }
+    html,body{height:100%;font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text);font-size:15px;line-height:1.6;}
+    a{text-decoration:none;}
+    .layout{display:flex;height:100vh;overflow:hidden;}
 
-    <a href="/logout">🚪 Logout</a>
+    /* ── SIDEBAR ── */
+    .sidebar{width:230px;min-width:230px;background:var(--sidebar);display:flex;flex-direction:column;padding:28px 0;overflow-y:auto;}
+    .brand{display:flex;align-items:center;gap:10px;padding:0 20px 28px;border-bottom:1px solid rgba(255,255,255,.07);}
+    .brand-icon{width:36px;height:36px;background:var(--indigo);border-radius:9px;display:flex;align-items:center;justify-content:center;color:white;font-weight:700;font-size:12px;flex-shrink:0;}
+    .brand-name{color:white;font-size:14px;font-weight:600;}
+    .nav{flex:1;padding:20px 12px;display:flex;flex-direction:column;gap:2px;}
+    .nav-link{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:9px;color:rgba(255,255,255,.55);font-size:14px;font-weight:500;transition:background .15s,color .15s;}
+    .nav-link:hover{background:rgba(255,255,255,.09);color:#fff;}
+    .nav-link.active{background:var(--indigo);color:#fff;}
+    .logout-btn{margin:0 12px 8px;padding:10px 12px;border-radius:9px;color:rgba(255,255,255,.4);font-size:13px;transition:color .15s,background .15s;display:block;}
+    .logout-btn:hover{background:rgba(220,38,38,.15);color:#fca5a5;}
+
+    /* ── MAIN ── */
+    .main{flex:1;overflow-y:auto;display:flex;flex-direction:column;padding:0 0 40px;}
+    .greeting{padding:28px 36px;background:linear-gradient(135deg,var(--indigo),var(--violet));color:white;flex-shrink:0;}
+    .greeting h1{font-family:'DM Serif Display',serif;font-size:26px;font-weight:400;}
+    .greeting p{color:rgba(255,255,255,.75);font-size:14px;margin-top:4px;}
+
+    /* ── SEARCH BAR ── */
+    .search-bar{padding:20px 36px 0;}
+    .search-input{width:100%;max-width:420px;padding:12px 16px;border-radius:10px;border:1px solid var(--border);background:var(--surface);font-family:'DM Sans',sans-serif;font-size:14px;color:var(--text);outline:none;transition:border .2s,box-shadow .2s;}
+    .search-input:focus{border-color:var(--indigo);box-shadow:0 0 0 3px rgba(79,70,229,.1);}
+
+    /* ── ALUMNI GRID ── */
+    .alumni-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:18px;padding:20px 36px 0;}
+
+    /* ── ALUMNI CARD ── */
+    .alumni-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:22px;transition:transform .2s,box-shadow .2s;}
+    .alumni-card:hover{transform:translateY(-3px);box-shadow:0 8px 24px rgba(79,70,229,.1);}
+    .card-avatar{width:52px;height:52px;border-radius:50%;background:linear-gradient(135deg,var(--primary),var(--secondary));display:flex;align-items:center;justify-content:center;color:white;font-weight:800;font-size:22px;margin-bottom:14px;flex-shrink:0;}
+    .card-name{font-size:16px;font-weight:700;color:var(--text);margin-bottom:4px;}
+    .card-degree{font-size:13px;color:var(--muted);margin-bottom:10px;}
+    .card-company{font-size:14px;font-weight:600;color:var(--text);margin-bottom:2px;}
+    .card-title{font-size:13px;color:var(--muted);margin-bottom:4px;}
+    .card-location{font-size:12px;color:var(--muted);margin-bottom:12px;}
+    .connect-btn{display:inline-flex;align-items:center;gap:6px;padding:8px 16px;border-radius:8px;background:var(--primary);color:white;font-size:13px;font-weight:600;transition:background .15s,transform .15s;}
+    .connect-btn:hover{background:var(--indigo-d);transform:translateY(-1px);}
+
+    .empty-msg{padding:48px 36px;text-align:center;color:var(--muted);}
+    .empty-msg span{font-size:40px;display:block;margin-bottom:12px;opacity:.4;}
+
+    @media(max-width:700px){.sidebar{display:none;}.search-bar,.alumni-grid{padding-left:16px;padding-right:16px;}.greeting{padding:20px;}}
+  </style>
+</head>
+<body>
+<div class="layout">
+
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="brand-icon">AL</div>
+      <span class="brand-name">Campus Connect</span>
+    </div>
+    <nav class="nav">
+      <a href="/alumni/dashboard" class="nav-link">🏠 Dashboard</a>
+      <a href="/alumni/profile-page" class="nav-link">👤 My Profile</a>
+      <a href="/common/events/events.html" class="nav-link">🎉 Events</a>
+      <a href="/alumni/directory-page" class="nav-link active">📋 Directory</a>
+    </nav>
+    <a href="/logout" class="logout-btn">🚪 Logout</a>
   </aside>
 
-  <main class="dashboard">
+  <main class="main">
+
     <section class="greeting">
       <h1>🎓 Alumni Directory</h1>
       <p>Connect with fellow graduates</p>
     </section>
 
-    <section class="card" style="flex:none; width:100%; padding:20px;">
-      <input id="searchInput" placeholder="🔍 Search by name, company or degree..." oninput="filterAlumni()"
-        style="padding:10px 14px; border-radius:10px; border:1px solid var(--border); width:100%; max-width:400px;">
-    </section>
+    <div class="search-bar">
+      <input class="search-input" id="searchInput" placeholder="🔍 Search by name, company or degree…" oninput="filterAlumni()">
+    </div>
 
-    <section id="alumniGrid" class="snapshot" style="flex-wrap:wrap;"></section>
+    <div class="alumni-grid" id="alumniGrid">
+      <p style="color:var(--muted);padding:20px 0;">Loading…</p>
+    </div>
+
   </main>
 </div>
 

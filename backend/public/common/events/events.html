@@ -2,63 +2,930 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Events | Campus Connect</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="/css/style.css">
+  <style>
+    :root {
+      --primary: #6366f1;
+      --secondary: #8b5cf6;
+      --accent: #f59e0b;
+      --text: #1e1b4b;
+      --muted: #6b7280;
+      --border: #e5e7eb;
+      --bg: #f8faff;
+      --bg2: #ffffff;
+      --danger: #ef4444;
+      --success: #22c55e;
+      --card-shadow: 0 2px 16px rgba(99,102,241,0.08);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'DM Sans', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+    }
+
+    .layout {
+      display: flex;
+      min-height: 100vh;
+    }
+
+    /* ── SIDEBAR ── */
+    .sidebar {
+      width: 68px;
+      background: var(--bg2);
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 20px 0;
+      gap: 24px;
+      position: sticky;
+      top: 0;
+      height: 100vh;
+    }
+
+    .logo-icon {
+      width: 40px; height: 40px;
+      background: linear-gradient(135deg, var(--primary), var(--secondary));
+      border-radius: 12px;
+      display: flex; align-items: center; justify-content: center;
+      color: white; font-family: 'Syne', sans-serif;
+      font-weight: 800; font-size: 13px; letter-spacing: 0.5px;
+    }
+
+    .sidebar-link {
+      width: 40px; height: 40px;
+      display: flex; align-items: center; justify-content: center;
+      border-radius: 10px; color: var(--muted);
+      text-decoration: none; font-size: 18px;
+      transition: background 0.2s, color 0.2s;
+    }
+    .sidebar-link:hover { background: var(--bg); color: var(--primary); }
+    .sidebar-link.active { background: rgba(99,102,241,0.1); color: var(--primary); }
+
+    /* ── MAIN ── */
+    .main-content {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    /* ── TOP NAV ── */
+    .topnav {
+      background: var(--bg2);
+      border-bottom: 1px solid var(--border);
+      padding: 0 32px;
+      height: 60px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
+
+    .topnav h1 {
+      font-family: 'Syne', sans-serif;
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--text);
+      letter-spacing: -0.3px;
+    }
+
+    .topnav-right { display: flex; align-items: center; gap: 12px; }
+
+    .avatar {
+      width: 34px; height: 34px;
+      background: linear-gradient(135deg, var(--primary), var(--secondary));
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      color: white; font-size: 12px; font-weight: 600;
+      cursor: pointer;
+    }
+
+    /* ── PAGE BODY ── */
+    .page-body {
+      display: grid;
+      grid-template-columns: 1fr 340px;
+      gap: 0;
+      flex: 1;
+      overflow: hidden;
+    }
+
+    /* ── FEED COLUMN ── */
+    .feed-column {
+      overflow-y: auto;
+      padding: 28px 28px 48px 32px;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .section-title {
+      font-family: 'Syne', sans-serif;
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 1.2px;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+
+    /* ── FILTER BAR ── */
+    .filter-bar {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    .filter-chip {
+      padding: 7px 16px;
+      border-radius: 20px;
+      border: 1.5px solid var(--border);
+      background: var(--bg2);
+      font-size: 13px;
+      font-family: 'DM Sans', sans-serif;
+      color: var(--muted);
+      cursor: pointer;
+      transition: all 0.2s;
+      font-weight: 500;
+    }
+    .filter-chip:hover { border-color: var(--primary); color: var(--primary); }
+    .filter-chip.active {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: white;
+    }
+
+    /* ── ANNOUNCEMENT / POST CARD ── */
+    .post-card {
+      background: var(--bg2);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 20px 22px;
+      box-shadow: var(--card-shadow);
+      transition: box-shadow 0.25s, transform 0.25s;
+    }
+    .post-card:hover {
+      box-shadow: 0 8px 32px rgba(99,102,241,0.13);
+      transform: translateY(-2px);
+    }
+
+    .post-header {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .post-avatar {
+      width: 42px; height: 42px;
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 14px; font-weight: 700;
+      flex-shrink: 0;
+      color: white;
+      position: relative;
+    }
+
+    .role-badge {
+      position: absolute;
+      bottom: -2px; right: -4px;
+      font-size: 9px;
+      padding: 2px 5px;
+      border-radius: 6px;
+      font-weight: 700;
+      letter-spacing: 0.3px;
+      border: 1.5px solid var(--bg2);
+      text-transform: uppercase;
+    }
+
+    .badge-admin { background: #fef3c7; color: #b45309; }
+    .badge-club { background: #ede9fe; color: #6d28d9; }
+    .badge-alumni { background: #d1fae5; color: #065f46; }
+
+    .post-meta { flex: 1; }
+    .post-author {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--text);
+      line-height: 1.2;
+    }
+    .post-role-tag {
+      font-size: 11px;
+      color: var(--muted);
+      margin-top: 1px;
+    }
+    .post-time {
+      font-size: 11px;
+      color: var(--muted);
+      margin-left: auto;
+      white-space: nowrap;
+      padding-top: 2px;
+    }
+
+    .post-category-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 3px 10px;
+      border-radius: 20px;
+      font-size: 11px;
+      font-weight: 600;
+      margin-bottom: 10px;
+      letter-spacing: 0.2px;
+    }
+    .cat-academic { background: #dbeafe; color: #1d4ed8; }
+    .cat-cultural { background: #fce7f3; color: #9d174d; }
+    .cat-sports   { background: #d1fae5; color: #065f46; }
+    .cat-tech     { background: #ede9fe; color: #5b21b6; }
+    .cat-general  { background: #f3f4f6; color: #374151; }
+
+    .post-title {
+      font-family: 'Syne', sans-serif;
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--text);
+      margin-bottom: 8px;
+      line-height: 1.3;
+    }
+
+    .post-body {
+      font-size: 14px;
+      color: var(--muted);
+      line-height: 1.65;
+      margin-bottom: 14px;
+    }
+
+    .post-image {
+      width: 100%;
+      border-radius: 12px;
+      object-fit: cover;
+      max-height: 240px;
+      display: block;
+      margin-bottom: 14px;
+      background: linear-gradient(135deg, #e0e7ff 0%, #f0f4ff 100%);
+    }
+
+    .post-image-placeholder {
+      width: 100%;
+      height: 180px;
+      border-radius: 12px;
+      margin-bottom: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 36px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .post-actions {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+    }
+
+    .post-action-btn {
+      display: flex; align-items: center; gap: 5px;
+      background: none; border: none;
+      font-size: 13px; font-family: 'DM Sans', sans-serif;
+      color: var(--muted); cursor: pointer;
+      padding: 6px 10px; border-radius: 8px;
+      transition: background 0.2s, color 0.2s;
+      font-weight: 500;
+    }
+    .post-action-btn:hover { background: var(--bg); color: var(--primary); }
+    .post-action-btn.liked { color: #ef4444; }
+
+    .register-btn {
+      margin-left: auto;
+      padding: 7px 16px;
+      border-radius: 10px;
+      border: none;
+      background: linear-gradient(135deg, var(--primary), var(--secondary));
+      color: white;
+      font-size: 13px;
+      font-weight: 600;
+      font-family: 'DM Sans', sans-serif;
+      cursor: pointer;
+      transition: transform 0.2s, box-shadow 0.2s;
+    }
+    .register-btn:hover { transform: translateY(-2px); box-shadow: 0 8px 20px rgba(99,102,241,0.3); }
+    .register-btn:disabled { background: var(--border); color: var(--muted); transform: none; box-shadow: none; cursor: default; }
+    .register-btn.registered { background: linear-gradient(135deg, #22c55e, #16a34a); }
+
+    /* ── EVENT CARD (compact) ── */
+    .event-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 16px;
+    }
+
+    .event-card {
+      background: var(--bg2);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 18px 20px;
+      box-shadow: var(--card-shadow);
+      cursor: pointer;
+      transition: all 0.25s;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .event-card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 16px 40px rgba(99,102,241,0.15);
+    }
+
+    .event-card-title {
+      font-family: 'Syne', sans-serif;
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--text);
+    }
+    .event-meta-row {
+      display: flex; align-items: center; gap: 6px;
+      font-size: 12px; color: var(--muted);
+    }
+    .event-seats {
+      font-size: 11px;
+      padding: 3px 8px;
+      border-radius: 8px;
+      background: #fef3c7;
+      color: #b45309;
+      font-weight: 600;
+      width: fit-content;
+    }
+
+    /* ── SIDEBAR COLUMN ── */
+    .side-column {
+      border-left: 1px solid var(--border);
+      background: var(--bg2);
+      overflow-y: auto;
+      padding: 28px 24px 48px;
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+    }
+
+    .side-section-title {
+      font-family: 'Syne', sans-serif;
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: 1.4px;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 12px;
+    }
+
+    /* ── MY REGISTERED ── */
+    .my-event-item {
+      padding: 10px 0;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .my-event-item:last-child { border-bottom: none; }
+
+    .my-event-name {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text);
+    }
+    .my-event-date {
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .cancel-btn {
+      font-size: 11px;
+      padding: 3px 8px;
+      border-radius: 6px;
+      border: 1px solid var(--danger);
+      color: var(--danger);
+      background: none;
+      cursor: pointer;
+      font-family: 'DM Sans', sans-serif;
+      transition: background 0.2s, color 0.2s;
+      width: fit-content;
+    }
+    .cancel-btn:hover { background: var(--danger); color: white; }
+
+    /* ── UPCOMING MINI ── */
+    .upcoming-item {
+      display: flex;
+      gap: 12px;
+      align-items: flex-start;
+      padding: 10px 0;
+      border-bottom: 1px solid var(--border);
+    }
+    .upcoming-item:last-child { border-bottom: none; }
+
+    .date-box {
+      width: 40px; height: 44px;
+      background: linear-gradient(135deg, var(--primary), var(--secondary));
+      border-radius: 10px;
+      display: flex; flex-direction: column;
+      align-items: center; justify-content: center;
+      color: white; flex-shrink: 0;
+    }
+    .date-box .day { font-size: 16px; font-weight: 700; line-height: 1; }
+    .date-box .month { font-size: 9px; text-transform: uppercase; letter-spacing: 0.5px; opacity: 0.85; }
+
+    .upcoming-info { flex: 1; }
+    .upcoming-title { font-size: 13px; font-weight: 600; color: var(--text); line-height: 1.3; }
+    .upcoming-sub { font-size: 11px; color: var(--muted); margin-top: 2px; }
+
+    /* ── LOAD STATE ── */
+    .loading-shimmer {
+      background: linear-gradient(90deg, #f0f0f0 25%, #e0e0e0 50%, #f0f0f0 75%);
+      background-size: 200% 100%;
+      animation: shimmer 1.5s infinite;
+      border-radius: 12px;
+      height: 120px;
+    }
+    @keyframes shimmer { 0%{background-position:200% 0} 100%{background-position:-200% 0} }
+
+    /* ── EMPTY STATE ── */
+    .empty-state {
+      text-align: center;
+      padding: 40px 20px;
+      color: var(--muted);
+    }
+    .empty-state .empty-icon { font-size: 40px; margin-bottom: 12px; }
+    .empty-state p { font-size: 14px; }
+
+    /* ── SCROLLBAR STYLE ── */
+    .feed-column::-webkit-scrollbar,
+    .side-column::-webkit-scrollbar { width: 4px; }
+    .feed-column::-webkit-scrollbar-track,
+    .side-column::-webkit-scrollbar-track { background: transparent; }
+    .feed-column::-webkit-scrollbar-thumb,
+    .side-column::-webkit-scrollbar-thumb { background: var(--border); border-radius: 4px; }
+
+    @media (max-width: 900px) {
+      .page-body { grid-template-columns: 1fr; }
+      .side-column { border-left: none; border-top: 1px solid var(--border); }
+      .sidebar { width: 54px; }
+    }
+  </style>
 </head>
-<body class="dashboard-body">
+<body>
 
 <div class="layout">
+
+  <!-- SIDEBAR -->
   <aside class="sidebar">
     <div class="logo-icon">CC</div>
-    <a href="javascript:history.back()">← Back</a>
-    <a href="/logout">🚪 Logout</a>
+    <a href="javascript:history.back()" class="sidebar-link" title="Back">&#8592;</a>
+    <a href="/dashboard" class="sidebar-link" title="Home">&#9645;</a>
+    <a href="/events" class="sidebar-link active" title="Events">&#9670;</a>
+    <a href="/profile" class="sidebar-link" title="Profile">&#9711;</a>
+    <a href="/logout" class="sidebar-link" title="Logout" style="margin-top:auto;">&#8594;</a>
   </aside>
 
-  <main class="dashboard">
-    <section class="greeting">
-      <h1>🎉 Campus Events</h1>
-      <p>Browse and register for upcoming events</p>
-    </section>
+  <div class="main-content">
 
-    <!-- FILTER -->
-    <section class="card" style="width:100%; flex:none; padding:20px;">
-      <div style="display:flex; gap:12px; flex-wrap:wrap; align-items:center;">
-        <select id="categoryFilter" onchange="filterEvents()" style="padding:10px 14px; border-radius:10px; border:1px solid var(--border);">
-          <option value="">All Categories</option>
-          <option value="Academic">🎓 Academic</option>
-          <option value="Cultural">🎉 Cultural</option>
-          <option value="Sports">⚽ Sports</option>
-          <option value="Technical">💻 Technical</option>
-        </select>
-        <span id="eventCountBadge" style="color:var(--muted); font-size:14px;"></span>
+    <!-- TOP NAV -->
+    <nav class="topnav">
+      <h1>Campus Events</h1>
+      <div class="topnav-right">
+        <span id="eventCountBadge" style="font-size:13px; color:var(--muted);"></span>
+        <div class="avatar" title="Profile">You</div>
       </div>
-    </section>
+    </nav>
 
-    <section id="eventsContainer" class="snapshot" style="flex-wrap:wrap;"></section>
+    <div class="page-body">
 
-    <!-- MY REGISTERED -->
-    <section class="card" style="width:100%; flex:none; margin-top:10px;">
-      <h2>📋 My Registered Events</h2>
-      <ul id="myEventsList" style="list-style:none; padding:0; margin-top:12px;"></ul>
-    </section>
-  </main>
+      <!-- FEED COLUMN -->
+      <div class="feed-column">
+
+        <!-- FILTER CHIPS -->
+        <div>
+          <p class="section-title">Browse</p>
+          <div class="filter-bar" id="filterBar">
+            <button class="filter-chip active" onclick="setFilter('')" data-cat="">All</button>
+            <button class="filter-chip" onclick="setFilter('Academic')" data-cat="Academic">🎓 Academic</button>
+            <button class="filter-chip" onclick="setFilter('Cultural')" data-cat="Cultural">🎉 Cultural</button>
+            <button class="filter-chip" onclick="setFilter('Sports')" data-cat="Sports">⚽ Sports</button>
+            <button class="filter-chip" onclick="setFilter('Technical')" data-cat="Technical">💻 Technical</button>
+          </div>
+        </div>
+
+        <!-- ANNOUNCEMENTS / POSTS -->
+        <div>
+          <p class="section-title">Announcements & Posts</p>
+          <div id="postFeed" style="display:flex; flex-direction:column; gap:16px;">
+            <div class="loading-shimmer"></div>
+            <div class="loading-shimmer" style="height:80px;"></div>
+          </div>
+        </div>
+
+        <!-- UPCOMING EVENTS GRID -->
+        <div>
+          <p class="section-title" style="margin-bottom:12px;">Upcoming Events</p>
+          <div id="eventList" class="event-grid">
+            <div class="loading-shimmer" style="height:140px;"></div>
+            <div class="loading-shimmer" style="height:140px;"></div>
+            <div class="loading-shimmer" style="height:140px;"></div>
+          </div>
+        </div>
+
+      </div><!-- /feed-column -->
+
+      <!-- SIDE COLUMN -->
+      <div class="side-column">
+
+        <div>
+          <p class="side-section-title">My Registrations</p>
+          <div id="myEventsList"></div>
+        </div>
+
+        <div>
+          <p class="side-section-title">This Week</p>
+          <div id="upcomingMini"></div>
+        </div>
+
+      </div><!-- /side-column -->
+
+    </div><!-- /page-body -->
+  </div><!-- /main-content -->
 </div>
 
 <script src="/common/events/events.js"></script>
 <script>
-  document.addEventListener("DOMContentLoaded", () => {
-    loadWithFilter();
-    Events.loadMyEvents("myEventsList");
+/* ─── State ─── */
+let currentFilter = "";
+let allPosts = [];
+let allEvents = [];
+
+/* ─── Boot ─── */
+document.addEventListener("DOMContentLoaded", () => {
+  loadPosts();
+  loadEvents();
+  loadMyRegistrations();
+  renderUpcomingMini();
+});
+
+/* ─── Filter ─── */
+function setFilter(cat) {
+  currentFilter = cat;
+  document.querySelectorAll(".filter-chip").forEach(c => {
+    c.classList.toggle("active", c.dataset.cat === cat);
   });
+  renderPosts();
+  renderEventGrid();
+}
 
-  function filterEvents() {
-    loadWithFilter();
+/* ─── Posts (announcements) ─── */
+function loadPosts() {
+  fetch("/posts/feed", { credentials: "include" })
+    .then(r => r.json())
+    .then(data => { allPosts = data; renderPosts(); })
+    .catch(() => { allPosts = getMockPosts(); renderPosts(); });
+}
+
+function renderPosts() {
+  const feed = document.getElementById("postFeed");
+  const posts = currentFilter
+    ? allPosts.filter(p => p.category === currentFilter)
+    : allPosts;
+
+  if (!posts.length) {
+    feed.innerHTML = `<div class="empty-state"><div class="empty-icon">📭</div><p>No announcements in this category yet.</p></div>`;
+    return;
   }
 
-  function loadWithFilter() {
-    const cat = document.getElementById("categoryFilter").value;
-    Events.loadEvents("eventsContainer", { category: cat, showRegister: true });
+  feed.innerHTML = posts.map(p => buildPostCard(p)).join("");
+}
+
+function buildPostCard(p) {
+  const roleColors = {
+    admin:  { bg: "#6366f1", badge: "badge-admin",  label: "Admin"     },
+    club:   { bg: "#8b5cf6", badge: "badge-club",   label: "Club Head" },
+    alumni: { bg: "#10b981", badge: "badge-alumni", label: "Alumni"    },
+  };
+  const r = roleColors[p.role] || { bg: "#9ca3af", badge: "badge-admin", label: p.role };
+
+  const catMap = {
+    Academic: "cat-academic", Cultural: "cat-cultural",
+    Sports: "cat-sports", Technical: "cat-tech", General: "cat-general"
+  };
+  const catClass = catMap[p.category] || "cat-general";
+
+  const initials = (p.author || "?").split(" ").map(w=>w[0]).slice(0,2).join("").toUpperCase();
+
+  const imageHTML = p.image_url
+    ? `<img src="${p.image_url}" alt="" class="post-image" onerror="this.style.display='none'">`
+    : p.has_image
+      ? `<div class="post-image-placeholder" style="background:linear-gradient(135deg,${r.bg}22,${r.bg}11);">
+           <span style="font-size:48px; opacity:0.25;">🖼️</span>
+         </div>`
+      : "";
+
+  return `
+    <div class="post-card" id="post-${p.id}">
+      <div class="post-header">
+        <div class="post-avatar" style="background:${r.bg};">
+          ${initials}
+          <span class="role-badge ${r.badge}">${r.label[0]}</span>
+        </div>
+        <div class="post-meta">
+          <div class="post-author">${escHtml(p.author)}</div>
+          <div class="post-role-tag">${r.label} · ${escHtml(p.department || p.batch || p.club || "")}</div>
+        </div>
+        <div class="post-time">${formatTimeAgo(p.created_at)}</div>
+      </div>
+
+      ${p.category ? `<span class="post-category-tag ${catClass}">${p.category}</span>` : ""}
+
+      <div class="post-title">${escHtml(p.title)}</div>
+
+      ${imageHTML}
+
+      <div class="post-body">${escHtml(p.body)}</div>
+
+      <div class="post-actions">
+        <button class="post-action-btn" onclick="toggleLike(${p.id}, this)">
+          ♡ <span>${p.likes || 0}</span>
+        </button>
+        <button class="post-action-btn" onclick="toggleComments(${p.id})">
+          ○ ${p.comments || 0} Comments
+        </button>
+        ${p.event_id
+          ? `<button class="register-btn" id="reg-${p.event_id}" onclick="registerFromPost(${p.event_id}, this)">Register</button>`
+          : ""}
+      </div>
+
+      <div id="comments-${p.id}" style="display:none; margin-top:12px; border-top:1px solid var(--border); padding-top:12px;">
+        <p style="font-size:13px; color:var(--muted);">Loading comments…</p>
+      </div>
+    </div>
+  `;
+}
+
+/* ─── Events grid ─── */
+function loadEvents() {
+  let url = "/events";
+  fetch(url, { credentials: "include" })
+    .then(r => r.json())
+    .then(data => { allEvents = data; renderEventGrid(); updateEventCount(); })
+    .catch(() => { allEvents = getMockEvents(); renderEventGrid(); updateEventCount(); });
+}
+
+function renderEventGrid() {
+  const list = document.getElementById("eventList");
+  const events = currentFilter
+    ? allEvents.filter(e => e.category === currentFilter)
+    : allEvents;
+
+  if (!events.length) {
+    list.innerHTML = `<div class="empty-state" style="grid-column:1/-1;"><div class="empty-icon">📅</div><p>No events found.</p></div>`;
+    return;
   }
+
+  list.innerHTML = events.map(e => `
+    <div class="event-card" onclick="openEvent(${e.id})">
+      <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:8px;">
+        <div class="event-card-title">${escHtml(e.title)}</div>
+        ${e.category ? `<span class="post-category-tag ${catClass(e.category)}" style="white-space:nowrap; margin:0;">${e.category}</span>` : ""}
+      </div>
+      <div class="event-meta-row">📅 ${fmtDate(e.event_date)}${e.event_time ? " · " + e.event_time.slice(0,5) : ""}</div>
+      ${e.venue ? `<div class="event-meta-row">📍 ${escHtml(e.venue)}</div>` : ""}
+      ${e.description ? `<p style="font-size:13px; color:var(--muted); line-height:1.5; margin-top:2px;">${escHtml(e.description.slice(0,90))}${e.description.length>90?"...":""}</p>` : ""}
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-top:6px;">
+        ${e.seats ? `<span class="event-seats">🪑 ${e.seats} seats</span>` : "<span></span>"}
+        <button class="register-btn" id="reg-${e.id}" style="font-size:12px; padding:6px 14px;"
+          onclick="event.stopPropagation(); quickRegister(${e.id}, this)">Register</button>
+      </div>
+    </div>
+  `).join("");
+}
+
+function updateEventCount() {
+  const badge = document.getElementById("eventCountBadge");
+  if (badge) badge.textContent = allEvents.length + " events";
+}
+
+/* ─── My Registrations sidebar ─── */
+function loadMyRegistrations() {
+  fetch("/events/my/registered", { credentials: "include" })
+    .then(r => r.json())
+    .then(events => renderMyEvents(events))
+    .catch(() => renderMyEvents(getMockMyEvents()));
+}
+
+function renderMyEvents(events) {
+  const el = document.getElementById("myEventsList");
+  if (!events.length) {
+    el.innerHTML = `<p style="font-size:13px; color:var(--muted);">No registrations yet.</p>`;
+    return;
+  }
+  el.innerHTML = events.map(e => `
+    <div class="my-event-item" id="myreg-${e.id}">
+      <div class="my-event-name">${escHtml(e.title)}</div>
+      <div class="my-event-date">📅 ${fmtDate(e.event_date)}</div>
+      <button class="cancel-btn" onclick="cancelReg(${e.id}, this)">Cancel</button>
+    </div>
+  `).join("");
+}
+
+/* ─── Upcoming mini (this week) ─── */
+function renderUpcomingMini() {
+  const el = document.getElementById("upcomingMini");
+  const upcoming = getMockUpcoming();
+  el.innerHTML = upcoming.map(e => `
+    <div class="upcoming-item">
+      <div class="date-box">
+        <span class="day">${e.day}</span>
+        <span class="month">${e.month}</span>
+      </div>
+      <div class="upcoming-info">
+        <div class="upcoming-title">${escHtml(e.title)}</div>
+        <div class="upcoming-sub">${escHtml(e.venue)} · ${e.time}</div>
+      </div>
+    </div>
+  `).join("");
+}
+
+/* ─── Actions ─── */
+function toggleLike(postId, btn) {
+  const liked = btn.classList.toggle("liked");
+  const span = btn.querySelector("span");
+  const count = parseInt(span.textContent) + (liked ? 1 : -1);
+  span.textContent = count;
+  btn.innerHTML = (liked ? "♥" : "♡") + " <span>" + count + "</span>";
+  fetch("/posts/" + postId + "/like", { method: "POST", credentials: "include" }).catch(() => {});
+}
+
+function toggleComments(postId) {
+  const box = document.getElementById("comments-" + postId);
+  if (!box) return;
+  if (box.style.display === "none") {
+    box.style.display = "block";
+    fetch("/posts/" + postId + "/comments", { credentials: "include" })
+      .then(r => r.json())
+      .then(comments => {
+        box.innerHTML = comments.length
+          ? comments.map(c => `<p style="font-size:13px; padding:6px 0; border-bottom:1px solid var(--border);"><strong style="color:var(--text);">${escHtml(c.author)}:</strong> <span style="color:var(--muted);">${escHtml(c.body)}</span></p>`).join("")
+          : `<p style="font-size:13px; color:var(--muted);">No comments yet.</p>`;
+      })
+      .catch(() => { box.innerHTML = `<p style="font-size:13px; color:var(--muted);">No comments yet.</p>`; });
+  } else {
+    box.style.display = "none";
+  }
+}
+
+function registerFromPost(eventId, btn) { quickRegister(eventId, btn); }
+
+function quickRegister(eventId, btn) {
+  btn.disabled = true;
+  btn.textContent = "Registering…";
+  fetch("/events/register", {
+    method: "POST", credentials: "include",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ eventId })
+  })
+  .then(r => r.json())
+  .then(d => {
+    if (d.success) {
+      btn.textContent = "✓ Registered";
+      btn.classList.add("registered");
+      document.querySelectorAll("#reg-" + eventId).forEach(b => {
+        b.textContent = "✓ Registered";
+        b.classList.add("registered");
+        b.disabled = true;
+      });
+      loadMyRegistrations();
+    } else {
+      btn.disabled = false;
+      btn.textContent = "Register";
+      alert(d.message || "Registration failed");
+    }
+  })
+  .catch(() => { btn.disabled = false; btn.textContent = "Register"; });
+}
+
+function cancelReg(eventId, btn) {
+  if (!confirm("Cancel this registration?")) return;
+  fetch("/events/cancel", {
+    method: "POST", credentials: "include",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ eventId })
+  })
+  .then(r => r.json())
+  .then(d => {
+    if (d.success) {
+      const item = document.getElementById("myreg-" + eventId);
+      if (item) item.remove();
+      document.querySelectorAll("#reg-" + eventId).forEach(b => {
+        b.textContent = "Register";
+        b.classList.remove("registered");
+        b.disabled = false;
+      });
+    }
+  });
+}
+
+function openEvent(id) {
+  window.location.href = "/events/detail?id=" + id;
+}
+
+/* ─── Helpers ─── */
+function escHtml(str) {
+  if (!str) return "";
+  return String(str).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+}
+
+function fmtDate(d) {
+  if (!d) return "—";
+  return new Date(d).toLocaleDateString("en-IN", { day:"numeric", month:"short", year:"numeric" });
+}
+
+function formatTimeAgo(ts) {
+  if (!ts) return "";
+  const diff = (Date.now() - new Date(ts)) / 1000;
+  if (diff < 60) return "just now";
+  if (diff < 3600) return Math.floor(diff/60) + "m ago";
+  if (diff < 86400) return Math.floor(diff/3600) + "h ago";
+  return Math.floor(diff/86400) + "d ago";
+}
+
+function catClass(cat) {
+  return { Academic:"cat-academic", Cultural:"cat-cultural", Sports:"cat-sports", Technical:"cat-tech" }[cat] || "cat-general";
+}
+
+/* ─── MOCK DATA (active until backend connected) ─── */
+function getMockPosts() {
+  return [
+    {
+      id: 1, role: "admin", author: "Dr. Priya Sharma", department: "Academic Affairs",
+      category: "Academic", title: "Annual Tech Fest Registration Now Open!",
+      body: "We're thrilled to announce that registrations for TechFest 2025 are officially open. This year features 12 events across AI, Robotics, and Web Development. Last date to register is April 20th.",
+      likes: 48, comments: 12, event_id: 3, created_at: new Date(Date.now() - 3600000), has_image: true
+    },
+    {
+      id: 2, role: "alumni", author: "Rahul Deshmukh", batch: "Batch of 2019",
+      category: "General", title: "Alumni Mentorship Drive — April 2025",
+      body: "Calling all current students! As part of our Alumni Connect initiative, 30+ professionals from top companies are available for 1-on-1 mentorship sessions this month. Topics: placements, higher studies, startups. Book your slot today.",
+      likes: 92, comments: 7, event_id: null, created_at: new Date(Date.now() - 7200000), has_image: false
+    },
+    {
+      id: 3, role: "club", author: "Neha Kulkarni", club: "Dance Club Head",
+      category: "Cultural", title: "Roobaroo Cultural Night — Volunteers Needed",
+      body: "Our flagship cultural event Roobaroo is happening on April 28th! We need 40 volunteers for backstage, hospitality, and photography. Apply by April 18th through the student portal.",
+      likes: 64, comments: 19, event_id: 5, created_at: new Date(Date.now() - 86400000), has_image: true
+    },
+    {
+      id: 4, role: "admin", author: "Sports Department", department: "Physical Education",
+      category: "Sports", title: "Intercollege Cricket Tournament — Team Registration",
+      body: "Campus Connect is hosting the 5th Intercollege Cricket Tournament from May 2-5. Teams of 11 + 3 substitutes. Entry fee ₹500 per team. Registration closes April 25.",
+      likes: 37, comments: 4, event_id: 6, created_at: new Date(Date.now() - 172800000), has_image: false
+    }
+  ];
+}
+
+function getMockEvents() {
+  return [
+    { id: 1, title: "AI/ML Workshop", category: "Technical", event_date: "2025-04-22", event_time: "10:00:00", venue: "Tech Lab 3", description: "Hands-on session covering neural networks, model training, and deployment basics.", seats: 40 },
+    { id: 2, title: "Photography Contest", category: "Cultural", event_date: "2025-04-24", event_time: "09:00:00", venue: "Open Grounds", description: "Capture campus life — best 3 photos win exciting prizes.", seats: 60 },
+    { id: 3, title: "TechFest 2025", category: "Technical", event_date: "2025-04-28", event_time: "09:00:00", venue: "Main Auditorium", description: "Annual flagship tech competition spanning AI, robotics, web dev.", seats: 200 },
+    { id: 4, title: "Guest Lecture: Future of FinTech", category: "Academic", event_date: "2025-04-19", event_time: "14:00:00", venue: "Seminar Hall B", description: "Industry experts from leading banks and startups discuss the fintech landscape.", seats: 80 },
+    { id: 5, title: "Roobaroo Cultural Night", category: "Cultural", event_date: "2025-04-28", event_time: "18:00:00", venue: "Open Air Theatre", description: "An evening of dance, music, drama, and celebrations.", seats: 500 },
+    { id: 6, title: "Intercollege Cricket Tournament", category: "Sports", event_date: "2025-05-02", event_time: "08:00:00", venue: "Sports Ground", description: "5th edition of the intercollege cricket tournament.", seats: 12 },
+  ];
+}
+
+function getMockMyEvents() {
+  return [
+    { id: 1, title: "AI/ML Workshop", event_date: "2025-04-22" },
+    { id: 4, title: "Guest Lecture: Future of FinTech", event_date: "2025-04-19" },
+  ];
+}
+
+function getMockUpcoming() {
+  return [
+    { day: "19", month: "Apr", title: "FinTech Guest Lecture", venue: "Seminar Hall B", time: "2:00 PM" },
+    { day: "22", month: "Apr", title: "AI/ML Workshop", venue: "Tech Lab 3", time: "10:00 AM" },
+    { day: "24", month: "Apr", title: "Photography Contest", venue: "Open Grounds", time: "9:00 AM" },
+    { day: "28", month: "Apr", title: "Roobaroo Cultural Night", venue: "Open Air Theatre", time: "6:00 PM" },
+  ];
+}
 </script>
+
 </body>
 </html>
