@@ -4,20 +4,50 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Notifications | Student Dashboard</title>
+  <link rel="stylesheet" href="/common/sidebar.css">
   <link rel="stylesheet" href="/css/style.css">
   <link rel="stylesheet" href="/dashboards/student/css/notification.css">
-
 </head>
 <body class="dashboard-body">
 <div class="layout">
 
   <aside class="sidebar">
-    <div class="logo-icon">S</div>
-    <a href="/dashboard">🏠 Dashboard</a>
-    <a href="/dashboards/student/profile.html">👤 Profile</a>
-    <a href="/dashboards/student/academics.html">📊 Academics</a>
-    <a href="/dashboards/student/notifications.html">🔔 Notifications</a>
-    <a href="/logout">🚪 Logout</a>
+    <div class="brand">
+      <div class="brand-icon">CC</div>
+      <span class="brand-name">Campus Connect</span>
+    </div>
+
+    <nav class="nav">
+      <a href="/dashboard"                                   class="nav-link">
+        <span class="nav-icon">🏠</span> Dashboard
+      </a>
+      <a href="/dashboards/student/profile.html"             class="nav-link">
+        <span class="nav-icon">👤</span> Profile
+      </a>
+      <a href="/common/events/events.html"                   class="nav-link">
+        <span class="nav-icon">🎉</span> Events
+      </a>
+      <a href="/common/resources/resources.html"             class="nav-link">
+        <span class="nav-icon">📚</span> Resources
+      </a>
+      <a href="/dashboards/student/academics.html"           class="nav-link">
+        <span class="nav-icon">📊</span> Academics
+      </a>
+      <a href="/dashboards/student/student-courses.html"     class="nav-link">
+        <span class="nav-icon">🎓</span> My Courses
+      </a>
+      <a href="/dashboards/student/ai-advisor.html"          class="nav-link">
+        <span class="nav-icon">🤖</span> AI Advisor
+      </a>
+      <a href="/dashboards/student/student-club.html"        class="nav-link">
+        <span class="nav-icon">🏆</span> My Club
+      </a>
+      <a href="/dashboards/student/notifications.html"       class="nav-link active">
+        <span class="nav-icon">🔔</span> Notifications
+      </a>
+    </nav>
+
+    <a href="/logout" class="logout-btn">🚪 Logout</a>
   </aside>
 
   <main class="dashboard">
@@ -39,9 +69,13 @@
             Accept or decline invitations from club heads
           </div>
         </div>
-        <a href="/club/invitations" class="btn btn-outline btn-sm" style="padding:7px 14px;border-radius:9px;border:1px solid var(--border);font-size:13px;font-weight:600;text-decoration:none;color:var(--text);">
-          View All →
-        </a>
+        <!-- FIX: was /club/invitations which hits club president route.
+             Invitations are already shown here so just scroll to them. -->
+        <button onclick="document.getElementById('invitationsList').scrollIntoView({behavior:'smooth'})"
+          style="padding:7px 14px;border-radius:9px;border:1px solid var(--border);
+                 font-size:13px;font-weight:600;background:white;cursor:pointer;color:var(--text);">
+          View All ↓
+        </button>
       </div>
       <div id="invitationsList">
         <p style="color:var(--muted);">Loading invitations...</p>
@@ -53,7 +87,8 @@
       <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:20px;">
         <h2>All Notifications</h2>
         <button onclick="markAllRead()"
-          style="padding:8px 16px; border-radius:8px; border:1px solid var(--border); background:white; cursor:pointer; font-weight:600;">
+          style="padding:8px 16px; border-radius:8px; border:1px solid var(--border);
+                 background:white; cursor:pointer; font-weight:600;">
           Mark All Read
         </button>
       </div>
@@ -62,8 +97,8 @@
   </main>
 </div>
 
-
-
-<script src="/dashboards/student/js/notifications-page"></script>
+<!-- FIX: was missing .js extension -->
+<script src="/common/notifications/notifications.js"></script>
+<script src="/dashboards/student/js/notifications-page.js"></script>
 </body>
 </html>

@@ -1,0 +1,39 @@
+.sidebar{
+    width:280px;
+    min-height:100vh;
+    background:#07142f;
+    color:#fff;
+    display:flex;
+    flex-direction:column;
+}
+
+.nav{
+    padding:20px 14px;
+    display:flex;
+    flex-direction:column;
+    gap:8px;
+}
+
+.nav-link{
+    color:#cfd3e1;
+    text-decoration:none;
+    padding:16px 18px;
+    border-radius:14px;
+    transition:.2s;
+    font-weight:500;
+}
+
+.nav-link:hover{
+    background:#1d2948;
+    color:#fff;
+}
+
+.nav-link.active{
+    background:#5b4cf0;
+    color:#fff;
+}
+
+.logout-btn{
+    margin-top:auto;
+    margin:20px 14px;
+}

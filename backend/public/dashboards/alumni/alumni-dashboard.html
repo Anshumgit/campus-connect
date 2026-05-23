@@ -1,927 +1,299 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Alumni Dashboard | Campus Connect</title>
-  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,700;1,500&family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-  <style>
-    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-
-    :root {
-      --navy:    #0e1320;
-      --navy-md: #151d2e;
-      --navy-lt: #1d2a40;
-      --navy-bd: #263349;
-      --cream:   #f5f0e8;
-      --cream-d: #e8e0d0;
-      --gold:    #c9a84c;
-      --gold-lt: #e4c97e;
-      --teal:    #2cb8a0;
-      --rose:    #e05c6f;
-      --muted:   #8a97ae;
-      --surface: #1a2538;
-      --card:    #1d2a40;
-      --border:  rgba(255,255,255,0.07);
-      --r: 16px;
-      --r-sm: 10px;
-    }
-
-    html, body {
-      height: 100%;
-      font-family: 'Outfit', sans-serif;
-      background: var(--navy);
-      color: var(--cream);
-      font-size: 15px;
-      line-height: 1.6;
-    }
-
-    a { text-decoration: none; color: inherit; }
-
-    /* ── LAYOUT ── */
-    .layout { display: flex; height: 100vh; overflow: hidden; }
-
-    /* ── SIDEBAR ── */
-    .sidebar {
-      width: 240px; min-width: 240px;
-      background: var(--navy-md);
-      border-right: 1px solid var(--border);
-      display: flex; flex-direction: column;
-      padding: 0;
-      overflow-y: auto;
-    }
-
-    .brand {
-      padding: 28px 24px 24px;
-      border-bottom: 1px solid var(--border);
-      display: flex; align-items: center; gap: 12px;
-    }
-
-    .brand-icon {
-      width: 40px; height: 40px;
-      background: linear-gradient(135deg, var(--gold), #a07830);
-      border-radius: 11px;
-      display: flex; align-items: center; justify-content: center;
-      font-family: 'Playfair Display', serif;
-      font-size: 14px; font-weight: 700;
-      color: var(--navy);
-      flex-shrink: 0;
-      letter-spacing: -0.5px;
-    }
-
-    .brand-text { display: flex; flex-direction: column; }
-    .brand-name { font-size: 14px; font-weight: 600; color: var(--cream); letter-spacing: 0.2px; }
-    .brand-sub  { font-size: 11px; color: var(--muted); letter-spacing: 0.5px; text-transform: uppercase; margin-top: 1px; }
-
-    .nav { flex: 1; padding: 20px 14px; display: flex; flex-direction: column; gap: 3px; }
-
-    .nav-section-label {
-      font-size: 10px; font-weight: 600; color: var(--muted);
-      text-transform: uppercase; letter-spacing: 1px;
-      padding: 10px 10px 6px;
-      margin-top: 8px;
-    }
-
-    .nav-link {
-      display: flex; align-items: center; gap: 10px;
-      padding: 10px 12px;
-      border-radius: var(--r-sm);
-      color: var(--muted);
-      font-size: 14px; font-weight: 500;
-      transition: background 0.15s, color 0.15s;
-      cursor: pointer;
-    }
-
-    .nav-link:hover { background: rgba(255,255,255,0.05); color: var(--cream); }
-    .nav-link.active { background: rgba(201,168,76,0.15); color: var(--gold); }
-
-    .nav-link .icon { font-size: 15px; width: 20px; text-align: center; flex-shrink: 0; }
-
-    .sidebar-footer {
-      padding: 14px;
-      border-top: 1px solid var(--border);
-    }
-
-    .logout-btn {
-      display: flex; align-items: center; gap: 10px;
-      padding: 10px 12px;
-      border-radius: var(--r-sm);
-      color: rgba(224,92,111,0.6);
-      font-size: 14px; font-weight: 500;
-      transition: background 0.15s, color 0.15s;
-    }
-    .logout-btn:hover { background: rgba(224,92,111,0.1); color: var(--rose); }
-
-    /* ── MAIN ── */
-    .main { flex: 1; overflow-y: auto; display: flex; flex-direction: column; }
-
-    /* ── HERO ── */
-    .hero {
-      padding: 32px 40px 28px;
-      background: linear-gradient(135deg, #12243a 0%, #1a1530 100%);
-      border-bottom: 1px solid var(--border);
-      flex-shrink: 0;
-      position: relative;
-      overflow: hidden;
-    }
-
-    .hero::before {
-      content: '';
-      position: absolute; top: -60px; right: -60px;
-      width: 280px; height: 280px;
-      background: radial-gradient(circle, rgba(201,168,76,0.12) 0%, transparent 70%);
-      pointer-events: none;
-    }
-
-    .hero-inner { position: relative; z-index: 1; }
-
-    .hero-label {
-      display: inline-flex; align-items: center; gap: 6px;
-      background: rgba(201,168,76,0.12);
-      border: 1px solid rgba(201,168,76,0.25);
-      color: var(--gold);
-      font-size: 11px; font-weight: 600;
-      letter-spacing: 1px; text-transform: uppercase;
-      padding: 4px 10px;
-      border-radius: 20px;
-      margin-bottom: 12px;
-    }
-
-    .hero h1 {
-      font-family: 'Playfair Display', serif;
-      font-size: 30px; font-weight: 500;
-      color: var(--cream);
-      line-height: 1.2;
-    }
-
-    .hero h1 em {
-      font-style: italic;
-      color: var(--gold-lt);
-    }
-
-    .hero p { color: var(--muted); font-size: 14px; margin-top: 6px; }
-
-    /* ── STATS ROW ── */
-    .stats-row {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 16px;
-      padding: 24px 40px 0;
-    }
-
-    .stat-card {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: var(--r);
-      padding: 20px 22px;
-      display: flex; align-items: center; gap: 16px;
-      transition: transform 0.2s, border-color 0.2s;
-    }
-
-    .stat-card:hover { transform: translateY(-2px); border-color: rgba(201,168,76,0.3); }
-
-    .stat-icon {
-      width: 46px; height: 46px;
-      border-radius: 12px;
-      display: flex; align-items: center; justify-content: center;
-      font-size: 20px; flex-shrink: 0;
-    }
-
-    .stat-icon.gold   { background: rgba(201,168,76,0.15); }
-    .stat-icon.teal   { background: rgba(44,184,160,0.15); }
-    .stat-icon.rose   { background: rgba(224,92,111,0.15); }
-
-    .stat-info h3 { font-size: 11px; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: 0.5px; }
-    .stat-info p  { font-family: 'Playfair Display', serif; font-size: 30px; color: var(--cream); line-height: 1; margin-top: 4px; }
-
-    /* ── CONTENT GRID ── */
-    .content-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 20px;
-      padding: 24px 40px 0;
-    }
-
-    /* ── CARD ── */
-    .card {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: var(--r);
-      padding: 22px 24px;
-    }
-
-    .card-header {
-      display: flex; align-items: center; justify-content: space-between;
-      margin-bottom: 16px;
-    }
-
-    .card-header h2 {
-      font-family: 'Playfair Display', serif;
-      font-size: 15px; font-weight: 500;
-      color: var(--cream);
-      letter-spacing: 0.2px;
-    }
-
-    .card-tag {
-      font-size: 11px; font-weight: 600;
-      color: var(--gold); background: rgba(201,168,76,0.1);
-      padding: 3px 8px; border-radius: 6px;
-      border: 1px solid rgba(201,168,76,0.2);
-    }
-
-    /* ── ITEM LIST ── */
-    .item-list { list-style: none; }
-    .item-list li {
-      padding: 10px 0;
-      border-bottom: 1px solid var(--border);
-      font-size: 13px;
-      color: var(--cream);
-      display: flex; align-items: flex-start; gap: 8px;
-    }
-    .item-list li:last-child { border-bottom: none; }
-    .item-muted { color: var(--muted) !important; font-style: italic; }
-    .item-list li strong { color: var(--cream-d); }
-    .item-list li .date { font-size: 11px; color: var(--muted); margin-top: 2px; }
-
-    /* ── ACTIONS SECTION ── */
-    .actions-section { padding: 20px 40px 0; }
-
-    .actions-section .card-header { margin-bottom: 14px; }
-
-    .action-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
-
-    .action-btn {
-      display: flex; flex-direction: column; align-items: center; gap: 8px;
-      padding: 18px 12px;
-      background: var(--navy-lt);
-      border: 1px solid var(--border);
-      border-radius: var(--r-sm);
-      color: var(--muted);
-      font-size: 13px; font-weight: 600;
-      cursor: pointer;
-      transition: background 0.15s, border-color 0.15s, color 0.15s, transform 0.15s;
-      text-align: center;
-    }
-
-    .action-btn:hover {
-      background: rgba(201,168,76,0.08);
-      border-color: rgba(201,168,76,0.35);
-      color: var(--gold);
-      transform: translateY(-2px);
-    }
-
-    .action-btn .icon { font-size: 22px; }
-
-    /* ── PANELS ── */
-    .panel-wrap { padding: 16px 40px 0; }
-
-    .panel {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: var(--r);
-      overflow: hidden;
-      display: none;
-    }
-
-    .panel.open { display: block; }
-
-    .panel-head {
-      display: flex; align-items: center; justify-content: space-between;
-      padding: 18px 22px 16px;
-      border-bottom: 1px solid var(--border);
-    }
-
-    .panel-head h2 {
-      font-family: 'Playfair Display', serif;
-      font-size: 16px; font-weight: 500;
-      color: var(--cream);
-    }
-
-    .close-btn {
-      background: none; border: none; cursor: pointer;
-      color: var(--muted); font-size: 20px; line-height: 1;
-      width: 28px; height: 28px;
-      display: flex; align-items: center; justify-content: center;
-      border-radius: 6px;
-      transition: background 0.15s, color 0.15s;
-    }
-    .close-btn:hover { background: rgba(255,255,255,0.07); color: var(--cream); }
-
-    .panel-body { padding: 20px 22px; }
-
-    .panel-hint {
-      font-size: 13px; color: var(--muted);
-      margin-bottom: 14px;
-      padding: 10px 14px;
-      background: rgba(201,168,76,0.07);
-      border-left: 3px solid var(--gold);
-      border-radius: 4px;
-    }
-
-    textarea {
-      font-family: 'Outfit', sans-serif;
-      padding: 12px 14px;
-      border-radius: var(--r-sm);
-      border: 1px solid var(--border);
-      background: var(--navy-lt);
-      color: var(--cream);
-      resize: vertical;
-      font-size: 14px;
-      width: 100%;
-      outline: none;
-      transition: border 0.2s;
-      margin-bottom: 12px;
-    }
-
-    textarea::placeholder { color: var(--muted); }
-    textarea:focus { border-color: var(--gold); }
-
-    .submit-btn {
-      padding: 12px 24px;
-      border-radius: var(--r-sm);
-      border: none;
-      background: linear-gradient(135deg, var(--gold), #a07830);
-      color: var(--navy);
-      font-weight: 700;
-      cursor: pointer;
-      font-family: 'Outfit', sans-serif;
-      font-size: 14px;
-      transition: opacity 0.2s, transform 0.2s;
-    }
-    .submit-btn:hover { opacity: 0.9; transform: translateY(-1px); }
-
-    .panel-msg { font-weight: 600; font-size: 14px; min-height: 20px; margin-top: 10px; }
-
-    /* ── SEARCH PANEL ── */
-    .search-row {
-      display: flex; gap: 10px;
-      margin-bottom: 14px;
-    }
-
-    .search-row input {
-      flex: 1;
-      font-family: 'Outfit', sans-serif;
-      padding: 11px 14px;
-      border-radius: var(--r-sm);
-      border: 1px solid var(--border);
-      background: var(--navy-lt);
-      color: var(--cream);
-      font-size: 14px;
-      outline: none;
-      transition: border 0.2s;
-    }
-    .search-row input::placeholder { color: var(--muted); }
-    .search-row input:focus { border-color: var(--gold); }
-
-    .search-results { list-style: none; margin-top: 12px; }
-    .search-results .stu-card {
-      background: var(--navy-lt);
-      border: 1px solid var(--border);
-      border-radius: var(--r-sm);
-      padding: 14px 16px;
-      margin-bottom: 10px;
-      display: flex; align-items: center; gap: 14px;
-    }
-
-    .stu-avatar {
-      width: 40px; height: 40px;
-      border-radius: 50%;
-      background: linear-gradient(135deg, var(--teal), #1a7a6a);
-      display: flex; align-items: center; justify-content: center;
-      font-family: 'Playfair Display', serif;
-      font-size: 16px;
-      color: white;
-      flex-shrink: 0;
-    }
-
-    .stu-info h4 { font-size: 14px; font-weight: 600; color: var(--cream); }
-    .stu-info p  { font-size: 12px; color: var(--muted); margin-top: 2px; }
-
-    /* ── IMAGE UPLOAD ── */
-    .upload-area {
-      border: 2px dashed var(--border);
-      border-radius: var(--r-sm);
-      padding: 28px;
-      text-align: center;
-      cursor: pointer;
-      transition: border-color 0.2s, background 0.2s;
-      margin-bottom: 12px;
-      position: relative;
-    }
-
-    .upload-area:hover {
-      border-color: var(--gold);
-      background: rgba(201,168,76,0.04);
-    }
-
-    .upload-area input[type="file"] {
-      position: absolute; inset: 0; opacity: 0; cursor: pointer;
-      width: 100%; height: 100%;
-    }
-
-    .upload-icon { font-size: 32px; margin-bottom: 8px; }
-    .upload-label { font-size: 14px; color: var(--muted); }
-    .upload-label strong { color: var(--gold); }
-
-    .preview-img {
-      max-width: 100%; border-radius: var(--r-sm);
-      margin-top: 10px; margin-bottom: 10px;
-      display: none; border: 1px solid var(--border);
-    }
-
-    /* POSTER FIELDS */
-    .poster-fields { display: flex; flex-direction: column; gap: 10px; margin-bottom: 12px; }
-    .poster-fields input {
-      font-family: 'Outfit', sans-serif;
-      padding: 11px 14px;
-      border-radius: var(--r-sm);
-      border: 1px solid var(--border);
-      background: var(--navy-lt);
-      color: var(--cream);
-      font-size: 14px;
-      outline: none;
-      transition: border 0.2s;
-    }
-    .poster-fields input::placeholder { color: var(--muted); }
-    .poster-fields input:focus { border-color: var(--gold); }
-
-    /* ── SPACER ── */
-    .spacer { height: 40px; }
-
-    @media (max-width: 1100px) {
-      .content-grid { grid-template-columns: 1fr; }
-      .stats-row    { grid-template-columns: repeat(2, 1fr); }
-    }
-
-    @media (max-width: 768px) {
-      .sidebar { display: none; }
-      .hero, .stats-row, .content-grid, .actions-section, .panel-wrap { padding-left: 16px; padding-right: 16px; }
-      .action-grid { grid-template-columns: repeat(2, 1fr); }
-      .stats-row { grid-template-columns: 1fr 1fr; }
-    }
-  </style>
-</head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Alumni Dashboard — Campus Connect</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="css/alumni-dashboard.css" /></head>
 <body>
-<div class="layout">
 
-  <!-- SIDEBAR -->
-  <aside class="sidebar">
-    <div class="brand">
-      <div class="brand-icon">CC</div>
-      <div class="brand-text">
-        <span class="brand-name">Campus Connect</span>
-        <span class="brand-sub">Alumni Portal</span>
+  <!-- ── SIDEBAR ── -->
+  <button class="mob-toggle" id="mobToggle" aria-label="Menu">
+    <span></span><span></span><span></span>
+  </button>
+  <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-brand">
+      <div class="brand-mark">CC</div>
+      <div>
+        <div class="brand-name">Campus Connect</div>
+        <div class="brand-sub">Alumni Portal</div>
       </div>
     </div>
 
-    <nav class="nav">
-      <span class="nav-section-label">Navigation</span>
-      <a href="/alumni/dashboard" class="nav-link active">
-        <span class="icon">🏠</span> Dashboard
+    <div class="sidebar-user" id="sidebarUser">
+      <div class="su-avatar" id="suAvatar">—</div>
+      <div class="su-info">
+        <div class="su-name" id="suName">Loading…</div>
+        <div class="su-tag">Alumni</div>
+      </div>
+    </div>
+
+    <nav class="sidebar-nav">
+      <a href="#" class="nav-link active" data-tab="posts" onclick="switchTab('posts');return false;">
+        <svg viewBox="0 0 20 20" fill="currentColor"><path d="M3 4a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1zm0 4a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1zm0 4a1 1 0 011-1h8a1 1 0 110 2H4a1 1 0 01-1-1z"/></svg>
+        Posts &amp; Students
       </a>
-      <a href="/alumni/profile-page" class="nav-link">
-        <span class="icon">👤</span> My Profile
-      </a>
-      <a href="/common/events/events.html" class="nav-link">
-        <span class="icon">🎉</span> Events
+      <a href="#" class="nav-link" data-tab="profile" onclick="switchTab('profile');return false;">
+        <svg viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M10 9a3 3 0 100-6 3 3 0 000 6zm-7 9a7 7 0 1114 0H3z" clip-rule="evenodd"/></svg>
+        Edit Profile
       </a>
 
-      <span class="nav-section-label">Alumni Tools</span>
-      <div class="nav-link" onclick="openPanel('jobPanel')">
-        <span class="icon">📋</span> Post Recruitment
-      </div>
-      <div class="nav-link" onclick="openPanel('searchPanel')">
-        <span class="icon">🔍</span> Find Students
-      </div>
-      <div class="nav-link" onclick="openPanel('notifyPanel')">
-        <span class="icon">📨</span> Notify Students
-      </div>
+      <div class="nav-sep"></div>
+
+      <!-- CORRECT — path relative to alumni dashboard location -->
+<a href="/common/events/events.html" class="nav-link">
+      
     </nav>
 
-    <div class="sidebar-footer">
-      <a href="/logout" class="logout-btn">
-        <span class="icon">🚪</span> Logout
+    <div class="sidebar-bottom">
+      <a href="/logout" class="nav-link nav-logout">
+        <svg viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M3 3a1 1 0 00-1 1v12a1 1 0 102 0V4a1 1 0 00-1-1zm10.293 9.293a1 1 0 001.414 1.414l3-3a1 1 0 000-1.414l-3-3a1 1 0 10-1.414 1.414L14.586 9H7a1 1 0 100 2h7.586l-1.293 1.293z" clip-rule="evenodd"/></svg>
+        Logout
       </a>
     </div>
   </aside>
 
-  <!-- MAIN -->
-  <main class="main">
+  <!-- ── MAIN ── -->
+  <main class="main-content">
 
-    <!-- HERO -->
-    <section class="hero">
-      <div class="hero-inner">
-        <div class="hero-label">✦ Alumni Dashboard</div>
-        <h1 id="greetingText">Welcome back, <em>Alumni</em> 👋</h1>
-        <p>Stay connected with your alma mater and support the next generation</p>
+    <!-- ══ TAB 1: POSTS & STUDENTS ══ -->
+    <section class="tab-panel active" id="tab-posts">
+
+      <!-- Hero -->
+      <div class="page-hero">
+        <div class="hero-text">
+          <div class="eyebrow">Alumni Dashboard</div>
+          <h1>Share &amp; <span class="accent-text">Connect</span></h1>
+          <p>Post opportunities, share insights, and see who's joined the network.</p>
+        </div>
+        <div class="hero-stats" id="heroStats">
+          <div class="hstat">
+            <div class="hstat-num" id="postCount">—</div>
+            <div class="hstat-lbl">Your Posts</div>
+          </div>
+          <div class="hstat-div"></div>
+          <div class="hstat">
+            <div class="hstat-num" id="studentCount">—</div>
+            <div class="hstat-lbl">Students</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Two-column layout -->
+      <div class="two-col">
+
+        <!-- LEFT: Create Post -->
+        <div class="panel">
+          <div class="panel-head">
+            <div class="panel-icon">✦</div>
+            <h2>Create a Post</h2>
+          </div>
+
+          <form id="postForm" class="post-form" novalidate>
+            <div class="field">
+              <label for="postTitle">Title <span class="req">*</span></label>
+              <input id="postTitle" type="text" placeholder="e.g. SDE roles open at Infosys" maxlength="200" autocomplete="off" />
+            </div>
+
+            <div class="field">
+              <label for="postDesc">Description</label>
+              <textarea id="postDesc" rows="3" placeholder="Add details, requirements, context…"></textarea>
+            </div>
+
+            <!-- Image upload -->
+            <div class="field">
+              <label>Image <span class="field-hint">(optional)</span></label>
+              <div class="img-drop" id="imgDrop">
+                <input type="file" id="postImage" accept="image/*" hidden />
+                <div class="img-drop-inner" id="imgDropInner">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5m-13.5-9L12 3m0 0l4.5 4.5M12 3v13.5"/></svg>
+                  <span>Drop an image or <button type="button" id="imgBrowse">browse</button></span>
+                </div>
+                <img id="imgPreview" class="img-preview hidden" alt="preview" />
+                <button type="button" class="img-remove hidden" id="imgRemove">✕ Remove</button>
+              </div>
+            </div>
+
+            <div class="field">
+              <label for="postLink">Link <span class="field-hint">(optional)</span></label>
+              <div class="input-icon-wrap">
+                <svg class="input-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1"/></svg>
+                <input id="postLink" type="url" placeholder="https://careers.company.com/..." class="has-icon" />
+              </div>
+            </div>
+
+            <button type="submit" class="btn-publish" id="postSubmitBtn">
+              <svg viewBox="0 0 20 20" fill="currentColor"><path d="M10.894 2.553a1 1 0 00-1.788 0l-7 14a1 1 0 001.169 1.409l5-1.429A1 1 0 009 15.571V11a1 1 0 112 0v4.571a1 1 0 00.725.962l5 1.428a1 1 0 001.17-1.408l-7-14z"/></svg>
+              Publish Post
+            </button>
+          </form>
+        </div>
+
+        <!-- RIGHT: Your Posts -->
+        <div class="panel">
+          <div class="panel-head">
+            <div class="panel-icon">📋</div>
+            <h2>Your Posts</h2>
+          </div>
+          <div id="postsList">
+            <div class="skeleton-list">
+              <div class="skel-item"></div>
+              <div class="skel-item"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Students section -->
+      <div class="students-section">
+        <div class="section-header">
+          <div>
+            <h2>Registered Students</h2>
+            <p>Students who have joined Campus Connect</p>
+          </div>
+          <div class="search-box">
+            <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="9" r="6"/><path d="m15 15 3 3"/></svg>
+            <input type="text" id="studentSearch" placeholder="Search students…" autocomplete="off" />
+          </div>
+        </div>
+        <div class="students-grid" id="studentsGrid">
+          <div class="skel-stud"></div><div class="skel-stud"></div>
+          <div class="skel-stud"></div><div class="skel-stud"></div>
+        </div>
+      </div>
+
+    </section>
+
+    <!-- ══ TAB 2: EDIT PROFILE ══ -->
+    <section class="tab-panel" id="tab-profile">
+
+      <div class="page-hero">
+        <div class="hero-text">
+          <div class="eyebrow">Your Account</div>
+          <h1>Edit <span class="accent-text">Profile</span></h1>
+          <p>Keep your details up to date so students can connect with you.</p>
+        </div>
+      </div>
+
+      <div class="profile-layout">
+
+        <!-- Profile card preview -->
+        <div class="profile-preview-wrap">
+          <div class="profile-preview-card">
+            <div class="pp-avatar" id="ppAvatar">—</div>
+            <div class="pp-name" id="ppName">Your Name</div>
+            <div class="pp-role" id="ppRole">Role @ Company</div>
+            <div class="pp-tags">
+              <span class="pp-tag" id="ppBranch">Branch</span>
+              <span class="pp-tag pp-tag-year" id="ppYear">Year</span>
+            </div>
+            <div class="pp-stat-row">
+              <div class="pp-stat"><span id="ppPostsStat">0</span><small>Posts</small></div>
+              <div class="pp-stat"><span id="ppMentorStat">—</span><small>Mentoring</small></div>
+            </div>
+          </div>
+          <div class="preview-label">Live Preview</div>
+        </div>
+
+        <!-- Edit form -->
+        <div class="panel profile-form-panel">
+          <div class="panel-head">
+            <div class="panel-icon">✎</div>
+            <h2>Personal Information</h2>
+          </div>
+
+          <form id="profileForm" class="profile-form" novalidate>
+
+            <div class="form-row">
+              <div class="field">
+                <label for="pfName">Full Name <span class="req">*</span></label>
+                <input id="pfName" type="text" placeholder="Aditya Sharma" />
+              </div>
+              <div class="field">
+                <label for="pfEmail">Email</label>
+                <input id="pfEmail" type="email" placeholder="aditya@example.com" />
+              </div>
+            </div>
+
+            <div class="form-row">
+              <div class="field">
+                <label for="pfRole">Job Role <span class="req">*</span></label>
+                <input id="pfRole" type="text" placeholder="Software Engineer" />
+              </div>
+              <div class="field">
+                <label for="pfCompany">Company <span class="req">*</span></label>
+                <input id="pfCompany" type="text" placeholder="Infosys" />
+              </div>
+            </div>
+
+            <div class="form-row">
+              <div class="field">
+                <label for="pfBranch">Branch</label>
+                <select id="pfBranch">
+                  <option value="">Select branch…</option>
+                  <option>Computer Engineering</option>
+                  <option>Information Technology</option>
+                  <option>Electronics &amp; Telecom</option>
+                  <option>Mechanical Engineering</option>
+                  <option>Civil Engineering</option>
+                  <option>Electrical Engineering</option>
+                  <option>Chemical Engineering</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="pfYear">Graduation Year</label>
+                <select id="pfYear">
+                  <option value="">Select year…</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="field">
+              <label for="pfLinkedin">LinkedIn URL</label>
+              <div class="input-icon-wrap">
+                <svg class="input-icon" viewBox="0 0 24 24" fill="currentColor"><path d="M16 8a6 6 0 016 6v7h-4v-7a2 2 0 00-2-2 2 2 0 00-2 2v7h-4v-7a6 6 0 016-6zM2 9h4v12H2z"/><circle cx="4" cy="4" r="2"/></svg>
+                <input id="pfLinkedin" type="url" placeholder="https://linkedin.com/in/yourprofile" class="has-icon" />
+              </div>
+            </div>
+
+            <div class="field">
+              <label for="pfBio">Bio <span class="field-hint">(optional)</span></label>
+              <textarea id="pfBio" rows="3" placeholder="A short intro about your journey, expertise, or what you're open to…"></textarea>
+            </div>
+
+            <div class="field">
+              <label class="toggle-label">
+                <span>Open to Mentorship</span>
+                <label class="toggle-switch">
+                  <input type="checkbox" id="pfMentor" />
+                  <span class="toggle-slider"></span>
+                </label>
+              </label>
+              <div class="field-hint-text">Students can request mentorship from your profile in the directory.</div>
+            </div>
+
+            <div class="form-actions">
+              <button type="button" class="btn-secondary" id="profileResetBtn">Discard</button>
+              <button type="submit" class="btn-publish" id="profileSaveBtn">
+                <svg viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"/></svg>
+                Save Changes
+              </button>
+            </div>
+          </form>
+        </div>
+
       </div>
     </section>
 
-    <!-- STATS -->
-    <div class="stats-row">
-      <div class="stat-card">
-        <div class="stat-icon gold">🎉</div>
-        <div class="stat-info">
-          <h3>Upcoming Events</h3>
-          <p id="upcomingEvents">0</p>
-        </div>
-      </div>
-      <div class="stat-card">
-        <div class="stat-icon teal">📢</div>
-        <div class="stat-info">
-          <h3>Notices</h3>
-          <p id="noticeCount">0</p>
-        </div>
-      </div>
-      <div class="stat-card">
-        <div class="stat-icon rose">💼</div>
-        <div class="stat-info">
-          <h3>Jobs Posted</h3>
-          <p id="jobsPosted">0</p>
-        </div>
-      </div>
-    </div>
-
-    <!-- QUICK ACTIONS -->
-    <div class="actions-section">
-      <div class="card">
-        <div class="card-header">
-          <h2>⚡ Quick Actions</h2>
-        </div>
-        <div class="action-grid">
-          <div class="action-btn" onclick="location.href='/alumni/profile-page'">
-            <span class="icon">👤</span> Update Profile
-          </div>
-          <div class="action-btn" onclick="openPanel('jobPanel')">
-            <span class="icon">📋</span> Post Recruitment Poster
-          </div>
-          <div class="action-btn" onclick="openPanel('searchPanel')">
-            <span class="icon">🔍</span> Search Students
-          </div>
-          <div class="action-btn" onclick="openPanel('notifyPanel')">
-            <span class="icon">📨</span> Notify Students
-          </div>
-          <div class="action-btn" onclick="location.href='/common/events/events.html'">
-            <span class="icon">🎉</span> Browse Events
-          </div>
-        </div>
-      </div>
-    </div>
-
-    <!-- PANEL: POST RECRUITMENT POSTER -->
-    <div class="panel-wrap">
-      <div class="panel" id="jobPanel">
-        <div class="panel-head">
-          <h2>📋 Post Recruitment Poster</h2>
-          <button class="close-btn" onclick="closePanel('jobPanel')">✕</button>
-        </div>
-        <div class="panel-body">
-          <div class="panel-hint">
-            Upload a recruitment poster image and fill in the details below. Students will see this on their dashboard.
-          </div>
-
-          <div class="upload-area" id="uploadArea">
-            <input type="file" id="posterFile" accept="image/*" onchange="handleImagePreview(event)">
-            <div class="upload-icon">🖼️</div>
-            <div class="upload-label"><strong>Click to upload</strong> or drag & drop<br><small style="color:var(--muted);font-size:11px;">PNG, JPG, WEBP up to 5MB</small></div>
-          </div>
-          <img id="posterPreview" class="preview-img" alt="Poster preview">
-
-          <div class="poster-fields">
-            <input id="jobCompany" placeholder="Company Name">
-            <input id="jobTitle"   placeholder="Job Title / Role">
-            <input id="jobLink"    placeholder="Apply Link (optional)">
-          </div>
-
-          <button class="submit-btn" onclick="postRecruitment()">📋 Post Recruitment</button>
-          <p class="panel-msg" id="jobMsg"></p>
-        </div>
-      </div>
-    </div>
-
-    <!-- PANEL: SEARCH STUDENTS -->
-    <div class="panel-wrap">
-      <div class="panel" id="searchPanel">
-        <div class="panel-head">
-          <h2>🔍 Search Students</h2>
-          <button class="close-btn" onclick="closePanel('searchPanel')">✕</button>
-        </div>
-        <div class="panel-body">
-          <div class="search-row">
-            <input id="searchInput" type="text" placeholder="Search by name, branch, year…" oninput="searchStudents()">
-            <button class="submit-btn" onclick="searchStudents()">Search</button>
-          </div>
-          <ul id="searchResults" class="search-results">
-            <li style="color:var(--muted);font-size:13px;font-style:italic;">Start typing to search students…</li>
-          </ul>
-        </div>
-      </div>
-    </div>
-
-    <!-- PANEL: NOTIFY STUDENTS -->
-    <div class="panel-wrap">
-      <div class="panel" id="notifyPanel">
-        <div class="panel-head">
-          <h2>📨 Notify Students</h2>
-          <button class="close-btn" onclick="closePanel('notifyPanel')">✕</button>
-        </div>
-        <div class="panel-body">
-          <textarea id="notifyMsg" rows="4" placeholder="Write your message to all students…"></textarea>
-          <button class="submit-btn" onclick="sendNotification()">📨 Send to All Students</button>
-          <p class="panel-msg" id="notifyResult"></p>
-        </div>
-      </div>
-    </div>
-
-    <!-- EVENTS + NOTICES -->
-    <div class="content-grid">
-      <div class="card">
-        <div class="card-header">
-          <h2>📅 Upcoming Events</h2>
-          <span class="card-tag">Live</span>
-        </div>
-        <ul id="eventList" class="item-list">
-          <li class="item-muted">Loading…</li>
-        </ul>
-      </div>
-
-      <div class="card">
-        <div class="card-header">
-          <h2>📢 Campus Notices</h2>
-          <span class="card-tag">Live</span>
-        </div>
-        <ul id="noticeList" class="item-list">
-          <li class="item-muted">Loading…</li>
-        </ul>
-      </div>
-    </div>
-
-    <div class="spacer"></div>
   </main>
-</div>
 
-<script>
-"use strict";
+  <!-- Toast -->
+  <div class="toast hidden" id="toast"></div>
 
-// ── CONFIG: set your actual search endpoint here ──────────────────────────
-const SEARCH_URL   = "/alumni/students/search";   // change if your route differs
-const JOB_POST_URL = "/alumni/job/post";
-// ─────────────────────────────────────────────────────────────────────────
-
-/* ── INIT ── */
-document.addEventListener("DOMContentLoaded", () => {
-  loadDashboardData();
-});
-
-/* ── LOAD DASHBOARD DATA ── */
-function loadDashboardData() {
-  fetch("/alumni/data", { credentials: "include" })
-    .then(r => r.json())
-    .then(data => {
-      setText("upcomingEvents", data.upcomingEvents || 0);
-      setText("noticeCount",    data.notices        || 0);
-      setText("jobsPosted",     data.jobsPosted     || 0);
-
-      renderList("eventList",  data.events     || [], e =>
-        `<span style="flex-shrink:0">📅</span>
-         <div><div><strong>${esc(e.title)}</strong></div>
-         <div class="date">${e.event_date ? e.event_date.slice(0,10) : "—"}</div></div>`
-      );
-      renderList("noticeList", data.noticeList || [], n =>
-        `<span style="flex-shrink:0">📢</span><div>${esc(n.title)}</div>`
-      );
-
-      if (data.name) {
-        setGreeting(data.name);
-      } else {
-        fetch("/alumni/profile", { credentials: "include" })
-          .then(r => r.json())
-          .then(p => setGreeting(p.full_name || p.name || "Alumni"))
-          .catch(() => setGreeting("Alumni"));
-      }
-    })
-    .catch(() => {
-      fetch("/alumni/profile", { credentials: "include" })
-        .then(r => r.json())
-        .then(p => setGreeting(p.full_name || p.name || "Alumni"))
-        .catch(() => setGreeting("Alumni"));
-    });
-}
-
-function setGreeting(name) {
-  const el = document.getElementById("greetingText");
-  if (el) el.innerHTML = `Welcome back, <em>${esc(name)}</em> 👋`;
-}
-
-function renderList(id, items, rowFn) {
-  const el = document.getElementById(id);
-  if (!el) return;
-  el.innerHTML = items.length
-    ? items.map(i => `<li>${rowFn(i)}</li>`).join("")
-    : `<li class="item-muted">Nothing to show</li>`;
-}
-
-/* ── PANELS ── */
-function openPanel(id) {
-  ["jobPanel","searchPanel","notifyPanel"].forEach(p => {
-    const el = document.getElementById(p);
-    if (el) el.classList.remove("open");
-  });
-  const t = document.getElementById(id);
-  if (t) {
-    t.classList.add("open");
-    setTimeout(() => t.scrollIntoView({ behavior: "smooth", block: "start" }), 50);
-  }
-}
-
-function closePanel(id) {
-  const el = document.getElementById(id);
-  if (el) el.classList.remove("open");
-}
-
-/* ── IMAGE PREVIEW ── */
-function handleImagePreview(event) {
-  const file    = event.target.files[0];
-  const preview = document.getElementById("posterPreview");
-  const label   = document.querySelector("#uploadArea .upload-label");
-  if (!file || !preview) return;
-  const reader = new FileReader();
-  reader.onload = e => {
-    preview.src = e.target.result;
-    preview.style.display = "block";
-    if (label) label.innerHTML = `<strong>${esc(file.name)}</strong> selected ✓`;
-  };
-  reader.readAsDataURL(file);
-}
-
-/* ── POST RECRUITMENT ── */
-function postRecruitment() {
-  const msgEl     = document.getElementById("jobMsg");
-  const companyEl = document.getElementById("jobCompany");
-  const titleEl   = document.getElementById("jobTitle");
-  const linkEl    = document.getElementById("jobLink");
-  const fileEl    = document.getElementById("posterFile");
-
-  const company = companyEl ? companyEl.value.trim() : "";
-  const title   = titleEl   ? titleEl.value.trim()   : "";
-  const link    = linkEl    ? linkEl.value.trim()    : "";
-  const file    = fileEl && fileEl.files.length ? fileEl.files[0] : null;
-
-  console.log("[PostJob] company=", company, "title=", title); // debug
-
-  if (!company) { showMsg(msgEl, "⚠️ Enter a company name.", "var(--rose)"); return; }
-  if (!title)   { showMsg(msgEl, "⚠️ Enter a job title.",    "var(--rose)"); return; }
-
-  showMsg(msgEl, "⏳ Posting…", "var(--gold)");
-
-  // Backend uses express.json() — send JSON not FormData
-  fetch(JOB_POST_URL, {
-    method: "POST",
-    credentials: "include",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({
-      company_name:    company,
-      job_title:       title,
-      job_description: link ? "Apply: " + link : title,
-      application_link: link
-    })
-  })
-    .then(r => r.json())
-    .then(d => {
-      console.log("[PostJob] response:", d);
-      const ok = d.success === true || d.status === "ok" || d.status === "success";
-      if (ok) {
-        showMsg(msgEl, "✅ Recruitment posted!", "var(--teal)");
-        companyEl.value = ""; titleEl.value = ""; if (linkEl) linkEl.value = "";
-        if (fileEl) fileEl.value = "";
-        const prev = document.getElementById("posterPreview");
-        if (prev) { prev.src = ""; prev.style.display = "none"; }
-        const lbl = document.querySelector("#uploadArea .upload-label");
-        if (lbl) lbl.innerHTML = `<strong>Click to upload</strong> or drag & drop<br><small style="color:var(--muted);font-size:11px;">PNG, JPG, WEBP up to 5MB</small>`;
-        const cnt = document.getElementById("jobsPosted");
-        if (cnt) cnt.innerText = (parseInt(cnt.innerText)||0) + 1;
-        setTimeout(() => closePanel("jobPanel"), 2000);
-      } else {
-        showMsg(msgEl, "❌ " + (d.message || d.error || "Post failed — check console"), "var(--rose)");
-      }
-    })
-    .catch(err => {
-      console.error("[PostJob] error:", err);
-      showMsg(msgEl, "❌ Network error — see console", "var(--rose)");
-    });
-}
-
-/* ── SEARCH STUDENTS ── */
-let _st = null;
-function searchStudents() {
-  clearTimeout(_st);
-  _st = setTimeout(_doSearch, 350);
-}
-
-function _doSearch() {
-  const q      = (document.getElementById("searchInput")?.value || "").trim();
-  const listEl = document.getElementById("searchResults");
-  if (!listEl) return;
-
-  if (!q) {
-    listEl.innerHTML = `<li style="color:var(--muted);font-size:13px;font-style:italic">Type to search…</li>`;
-    return;
-  }
-
-  listEl.innerHTML = `<li style="color:var(--muted);font-size:13px">Searching…</li>`;
-
-  // Try multiple common route patterns — first 200 wins
-  const candidates = [
-    `/alumni/students/search?q=${encodeURIComponent(q)}`,
-    `/alumni/search/students?q=${encodeURIComponent(q)}`
-  ];
-
-  function tryNext(i) {
-    if (i >= candidates.length) {
-      listEl.innerHTML = `<li style="color:var(--rose);font-size:13px;line-height:1.6">
-        ❌ No search route found. Add this route to your backend:<br>
-        <code style="background:rgba(255,255,255,0.07);padding:4px 8px;border-radius:4px;font-size:11px;display:inline-block;margin-top:4px">
-          router.get('/students/search', async (req,res) => {<br>
-          &nbsp;&nbsp;const q = req.query.q || '';<br>
-          &nbsp;&nbsp;const rows = await db.query("SELECT * FROM users WHERE role='student' AND (name LIKE ? OR email LIKE ?)", ['%'+q+'%','%'+q+'%']);<br>
-          &nbsp;&nbsp;res.json({ students: rows });<br>
-          });
-        </code>
-      </li>`;
-      return;
-    }
-    fetch(candidates[i], { credentials: "include" })
-      .then(r => { if (!r.ok) throw new Error(r.status); return r.json(); })
-      .then(renderStudents)
-      .catch(() => tryNext(i + 1));
-  }
-  tryNext(0);
-}
-
-function renderStudents(data) {
-  const listEl = document.getElementById("searchResults");
-  const q      = (document.getElementById("searchInput")?.value || "").trim();
-  if (!listEl) return;
-  console.log("[Search] response:", data);
-  let students = [];
-  if      (Array.isArray(data))              students = data;
-  else if (Array.isArray(data.students))     students = data.students;
-  else if (Array.isArray(data.data))         students = data.data;
-  else if (Array.isArray(data.results))      students = data.results;
-  else if (Array.isArray(data.users))        students = data.users;
-
-  if (!students.length) {
-    listEl.innerHTML = `<li style="color:var(--muted);font-size:13px;font-style:italic">No students found for "<strong>${esc(q)}</strong>"</li>`;
-    return;
-  }
-  listEl.innerHTML = students.map(s => {
-    const name     = s.name || s.full_name || s.username || "—";
-    const initials = name.split(" ").map(w=>w[0]).join("").slice(0,2).toUpperCase();
-    const dept     = s.department || s.branch || s.course || "—";
-    const yr       = s.year || s.graduation_year || s.batch || "—";
-    return `<li><div class="stu-card">
-      <div class="stu-avatar">${esc(initials)}</div>
-      <div class="stu-info">
-        <h4>${esc(name)}</h4>
-        <p>${esc(String(dept))} · ${esc(String(yr))}</p>
-      </div>
-    </div></li>`;
-  }).join("");
-}
-
-/* ── NOTIFY STUDENTS ── */
-function sendNotification() {
-  const msgEl  = document.getElementById("notifyMsg");
-  const resEl  = document.getElementById("notifyResult");
-  const msg    = msgEl ? msgEl.value.trim() : "";
-  if (!msg) { showMsg(resEl, "⚠️ Enter a message.", "var(--gold)"); return; }
-  showMsg(resEl, "⏳ Sending…", "var(--gold)");
-  fetch("/alumni/notify", {
-    method: "POST", credentials: "include",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ message: msg, target_role: "student" })
-  })
-  .then(r => r.json())
-  .then(d => {
-    if (d.success) {
-      showMsg(resEl, `✅ Sent to ${d.sent} student${d.sent!==1?"s":""}!`, "var(--teal)");
-      msgEl.value = "";
-      setTimeout(() => closePanel("notifyPanel"), 2000);
-    } else {
-      showMsg(resEl, "❌ " + (d.message || "Failed"), "var(--rose)");
-    }
-  })
-  .catch(() => showMsg(resEl, "❌ Network error", "var(--rose)"));
-}
-
-/* ── HELPERS ── */
-function setText(id, val) { const e=document.getElementById(id); if(e) e.innerText=val; }
-function showMsg(el, text, color) { if(!el) return; el.style.color=color; el.innerText=text; }
-function esc(s) {
-  return String(s||"")
-    .replace(/&/g,"&amp;").replace(/</g,"&lt;")
-    .replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&#039;");
-}
-</script>
-</body>
+<script src="js/alumni-dashboard.js"></script></body>
 </html>

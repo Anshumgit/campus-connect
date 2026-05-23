@@ -2,80 +2,137 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Club Events | Campus Connect</title>
-  <link rel="stylesheet" href="/css/style.css">
+  <!-- Same stylesheets as club-dashboard.html -->
+  <link rel="stylesheet" href="/dashboards/club/css/club-features.css">
+  <link rel="stylesheet" href="/dashboards/club/css/club-dashboard.css">
 </head>
+<body>
+<div class="app">
 
-<body class="dashboard-body">
-
-<div class="layout">
-
+  <!-- SIDEBAR — identical structure to club-dashboard.html -->
   <aside class="sidebar">
-    <div class="logo-icon">C</div>
-    <a href="/club/">🏠 Dashboard</a>
-    <a href="/club/members">👥 Members</a>
-    <a href="/club/events">🎉 Events</a>
-    <a href="/club/announcements">📢 Announcements</a>
-    <a href="/logout">🚪 Logout</a>
+    <div class="brand">
+      <div class="brand-icon" id="avatarLetter">C</div>
+      <span class="brand-name">Campus Connect</span>
+    </div>
+    <nav class="nav">
+      <a href="/club/"               class="nav-link">⬛ Dashboard</a>
+      <a href="/club/members"        class="nav-link">👥 Members</a>
+      <a href="/club/events"         class="nav-link active">🎉 Events</a>
+      <a href="/club/announcements"  class="nav-link">📢 Announcements</a>
+      <a href="/club/attendance"     class="nav-link">✅ Attendance</a>
+      <a href="/club/treasury"       class="nav-link">💰 Treasury</a>
+      <a href="/club/tasks"          class="nav-link">📋 Tasks</a>
+      <a href="/club/polls"          class="nav-link">🗳️ Polls</a>
+      <a href="/club/gallery"        class="nav-link">🖼️ Gallery</a>
+    </nav>
+    <a href="/logout" class="logout-btn">🚪 Logout</a>
   </aside>
 
-  <main class="dashboard">
+  <main class="main">
 
-    <section class="greeting">
-      <h1>🎉 Club Events</h1>
-      <p>Create events and view registrations</p>
-    </section>
-
-    <section class="main-grid">
-
-      <!-- CREATE EVENT -->
-      <div class="card">
-        <h2>➕ Create New Event</h2>
-        <div style="display:flex; flex-direction:column; gap:12px; margin-top:16px;">
-          <input id="eTitle" placeholder="Event Title" style="padding:12px; border-radius:10px; border:1px solid var(--border);">
-          <textarea id="eDesc" placeholder="Description" rows="2"
-            style="padding:12px; border-radius:10px; border:1px solid var(--border); font-family:inherit; resize:vertical;"></textarea>
-          <select id="eCategory" style="padding:12px; border-radius:10px; border:1px solid var(--border);">
-            <option value="Cultural">🎉 Cultural</option>
-            <option value="Technical">💻 Technical</option>
-            <option value="Sports">⚽ Sports</option>
-            <option value="Academic">🎓 Academic</option>
-            <option value="Social">🤝 Social</option>
-          </select>
-          <label style="color:var(--muted); font-size:13px;">Event Date</label>
-          <input type="date" id="eDate" style="padding:12px; border-radius:10px; border:1px solid var(--border);">
-          <input type="time" id="eTime" style="padding:12px; border-radius:10px; border:1px solid var(--border);">
-          <input id="eVenue" placeholder="Venue" style="padding:12px; border-radius:10px; border:1px solid var(--border);">
-          <input type="number" id="eSeats" placeholder="Available Seats" style="padding:12px; border-radius:10px; border:1px solid var(--border);">
-          <button onclick="createEvent()"
-            style="padding:12px; border-radius:10px; border:none; background:linear-gradient(135deg,var(--primary),var(--secondary)); color:white; font-weight:700; cursor:pointer;">
-            Create Event
-          </button>
-          <p id="eventMsg" style="font-weight:600;"></p>
+    <!-- TOPBAR — identical structure to club-dashboard.html -->
+    <header class="topbar">
+      <div>
+        <p class="topbar-label">Club Management</p>
+        <h1 class="topbar-name">🎉 Club Events</h1>
+        <p style="color:var(--muted);font-size:13px;margin-top:2px;">Create events and view registrations</p>
+      </div>
+      <div class="topbar-right">
+        <div class="identity-card" id="identityCard">
+          <div class="identity-avatar" id="identityAvatar">?</div>
+          <div class="identity-info">
+            <div class="identity-name" id="identityName">Loading...</div>
+            <div class="identity-role" id="identityRole">—</div>
+          </div>
         </div>
       </div>
+    </header>
 
-      <!-- MY EVENTS LIST -->
-      <div class="card">
-        <h2>📋 My Club Events</h2>
-        <div id="eventsList" style="display:flex; flex-direction:column; gap:12px; margin-top:16px; max-height:500px; overflow-y:auto;"></div>
+    <div class="content">
+
+      <div class="grid-2">
+
+        <!-- CREATE EVENT -->
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">➕ Create New Event</div>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:12px;margin-top:16px;">
+            <input id="eTitle" placeholder="Event Title"
+              style="padding:12px;border-radius:10px;border:1px solid var(--border);font-size:14px;outline:none;width:100%;box-sizing:border-box;">
+            <textarea id="eDesc" placeholder="Description" rows="3"
+              style="padding:12px;border-radius:10px;border:1px solid var(--border);font-family:inherit;resize:vertical;font-size:14px;outline:none;width:100%;box-sizing:border-box;"></textarea>
+            <select id="eCategory"
+              style="padding:12px;border-radius:10px;border:1px solid var(--border);font-size:14px;outline:none;width:100%;box-sizing:border-box;background:white;">
+              <option value="Cultural">🎉 Cultural</option>
+              <option value="Technical">💻 Technical</option>
+              <option value="Sports">⚽ Sports</option>
+              <option value="Academic">🎓 Academic</option>
+              <option value="Social">🤝 Social</option>
+            </select>
+            <label style="color:var(--muted);font-size:13px;font-weight:600;">Event Date</label>
+            <input type="date" id="eDate"
+              style="padding:12px;border-radius:10px;border:1px solid var(--border);font-size:14px;outline:none;width:100%;box-sizing:border-box;">
+            <input type="time" id="eTime"
+              style="padding:12px;border-radius:10px;border:1px solid var(--border);font-size:14px;outline:none;width:100%;box-sizing:border-box;">
+            <input id="eVenue" placeholder="Venue"
+              style="padding:12px;border-radius:10px;border:1px solid var(--border);font-size:14px;outline:none;width:100%;box-sizing:border-box;">
+            <input type="number" id="eSeats" placeholder="Available Seats"
+              style="padding:12px;border-radius:10px;border:1px solid var(--border);font-size:14px;outline:none;width:100%;box-sizing:border-box;">
+            <button class="btn btn-primary" onclick="createEvent()" style="width:100%;justify-content:center;">
+              Create Event
+            </button>
+            <p id="eventMsg" style="font-weight:600;font-size:13px;"></p>
+          </div>
+        </div>
+
+        <!-- MY EVENTS LIST -->
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">📋 My Club Events</div>
+          </div>
+          <div id="eventsList"
+            style="display:flex;flex-direction:column;gap:12px;margin-top:16px;max-height:500px;overflow-y:auto;">
+            <p style="color:var(--muted);font-size:13px;">Loading events...</p>
+          </div>
+        </div>
+
       </div>
 
-    </section>
+      <!-- REGISTRATIONS PANEL (hidden by default) -->
+      <div class="card" id="registrationsPanel" style="display:none;">
+        <div class="card-header">
+          <div class="card-title">
+            👥 Registrations for: <span id="regEventTitle" style="color:var(--primary);"></span>
+          </div>
+          <button class="btn btn-outline btn-sm"
+            onclick="document.getElementById('registrationsPanel').style.display='none'">
+            ← Back
+          </button>
+        </div>
+        <div id="regList" style="display:flex;flex-direction:column;gap:10px;margin-top:16px;"></div>
+      </div>
 
-    <!-- REGISTRATIONS PANEL -->
-    <section class="card" id="registrationsPanel" style="display:none; width:100%; flex:none;">
-      <h2>👥 Registrations for: <span id="regEventTitle" style="color:var(--primary);"></span></h2>
-      <button onclick="document.getElementById('registrationsPanel').style.display='none'"
-        style="margin-bottom:16px; padding:8px 16px; border-radius:8px; border:1px solid var(--border); cursor:pointer; background:white;">
-        ← Back
-      </button>
-      <div id="regList" style="display:flex; flex-direction:column; gap:10px;"></div>
-    </section>
-
+    </div><!-- /content -->
   </main>
 </div>
 
 <script src="/dashboards/club/js/club-events.js"></script>
+<script>
+  // Load identity for topbar (same as dashboard)
+  fetch("/club/my-identity", { credentials: "include" })
+    .then(r => r.json())
+    .then(d => {
+      const setText = (id, v) => { const el = document.getElementById(id); if (el) el.innerText = v; };
+      setText("identityAvatar", (d.username || "?")[0].toUpperCase());
+      setText("avatarLetter",   (d.club_name || "C")[0].toUpperCase());
+      setText("identityName",   d.username || "—");
+      setText("identityRole",   d.position || "Member");
+    })
+    .catch(() => {});
+</script>
 </body>
 </html>

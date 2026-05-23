@@ -3,342 +3,1480 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Faculty Dashboard | Campus Connect</title>
-  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="/dashboards/faculty/css/faculty-dashboard.css">
+  <title>Faculty · Campus Connect</title>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=DM+Mono:wght@400;500&family=Geist:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --ink: #0e0e0e; --ink2: #3a3a3a; --muted: #8a8a8a;
+      --border: #e2e2e2; --surface: #ffffff; --bg: #f5f4f1;
+      --green: #1a6648; --green-bg: #e8f5ee;
+      --amber: #92400e; --amber-bg: #fef3c7;
+      --red: #991b1b; --red-bg: #fee2e2;
+      --blue: #1e40af; --blue-bg: #dbeafe;
+      --purple: #5b21b6; --purple-bg: #ede9fe;
+    }
+    body { font-family: 'Geist', sans-serif; background: var(--bg); color: var(--ink); min-height: 100vh; display: flex; font-size: 14px; line-height: 1.5; }
+
+    /* SIDEBAR */
+    .sidebar { width: 220px; min-height: 100vh; background: var(--ink); display: flex; flex-direction: column; padding: 28px 0; flex-shrink: 0; position: sticky; top: 0; height: 100vh; overflow-y: auto; }
+    .sidebar-logo { padding: 0 24px 28px; border-bottom: 1px solid rgba(255,255,255,.08); margin-bottom: 20px; }
+    .sidebar-logo-name { font-family: 'Instrument Serif', serif; font-size: 18px; color: #fff; }
+    .sidebar-logo-sub { font-size: 11px; color: rgba(255,255,255,.4); margin-top: 2px; letter-spacing: .5px; text-transform: uppercase; }
+    .nav-item { display: flex; align-items: center; gap: 10px; padding: 11px 24px; font-size: 13px; font-weight: 500; color: rgba(255,255,255,.5); cursor: pointer; transition: all .15s; border: none; background: none; width: 100%; text-align: left; }
+    .nav-item:hover { color: rgba(255,255,255,.85); background: rgba(255,255,255,.05); }
+    .nav-item.active { color: #fff; background: rgba(255,255,255,.1); border-left: 3px solid #fff; padding-left: 21px; }
+    .sidebar-footer { margin-top: auto; padding: 20px 24px 0; border-top: 1px solid rgba(255,255,255,.08); }
+    .logout-btn { font-size: 12px; color: rgba(255,255,255,.35); cursor: pointer; background: none; border: none; font-family: inherit; padding: 0; transition: color .15s; }
+    .logout-btn:hover { color: rgba(255,255,255,.6); }
+
+    /* MAIN */
+    .main { flex: 1; display: flex; flex-direction: column; min-width: 0; }
+    .topbar { background: var(--surface); border-bottom: 1px solid var(--border); padding: 16px 36px; display: flex; align-items: center; justify-content: space-between; position: sticky; top: 0; z-index: 10; }
+    .topbar-title { font-family: 'Instrument Serif', serif; font-size: 20px; color: var(--ink); }
+    .topbar-right { display: flex; align-items: center; gap: 12px; }
+    .avatar { width: 36px; height: 36px; border-radius: 50%; background: var(--ink); color: #fff; font-weight: 600; font-size: 14px; display: flex; align-items: center; justify-content: center; }
+    .faculty-name-display { font-size: 13px; color: var(--ink2); font-weight: 500; }
+    .content { padding: 32px 36px; flex: 1; }
+    .page { display: none; }
+    .page.active { display: block; }
+    .page-label { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .8px; color: var(--muted); margin-bottom: 6px; }
+
+    /* CARDS */
+    .card { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 24px; }
+    .card + .card { margin-top: 20px; }
+    .card-title { font-family: 'Instrument Serif', serif; font-size: 17px; color: var(--ink); margin-bottom: 18px; }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+    .grid-full { display: grid; grid-template-columns: 1fr; gap: 20px; }
+    @media (max-width: 960px) { .grid-2 { grid-template-columns: 1fr; } }
+
+    /* FORMS */
+    .field { margin-bottom: 14px; }
+    .field label { display: block; font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: .6px; color: var(--muted); margin-bottom: 6px; }
+    .field input, .field select, .field textarea {
+      width: 100%; padding: 10px 13px; border: 1.5px solid var(--border); border-radius: 9px;
+      font-size: 13px; font-family: 'Geist', sans-serif; color: var(--ink);
+      background: var(--surface); transition: border-color .15s; outline: none;
+    }
+    .field input:focus, .field select:focus, .field textarea:focus { border-color: var(--ink); }
+    .field textarea { resize: vertical; min-height: 80px; }
+
+    /* BUTTONS */
+    .btn { padding: 10px 20px; border-radius: 9px; font-size: 13px; font-weight: 600; font-family: 'Geist', sans-serif; cursor: pointer; border: none; transition: all .15s; }
+    .btn-primary { background: var(--ink); color: #fff; width: 100%; margin-top: 4px; }
+    .btn-primary:hover { background: #333; }
+    .btn-sm { padding: 6px 13px; font-size: 12px; }
+    .btn-outline { background: transparent; border: 1.5px solid var(--border); color: var(--ink2); }
+    .btn-outline:hover { border-color: var(--ink); color: var(--ink); }
+    .btn-green { background: var(--green); color: #fff; border: none; padding: 5px 12px; border-radius: 7px; font-size: 12px; font-weight: 600; cursor: pointer; font-family: 'Geist', sans-serif; }
+    .btn-green:hover { opacity: .85; }
+
+    /* MSG */
+    .msg { font-size: 12px; font-weight: 600; min-height: 18px; margin-top: 10px; }
+    .msg.success { color: var(--green); }
+    .msg.error { color: var(--red); }
+
+    /* BADGE */
+    .badge { display: inline-block; padding: 2px 9px; border-radius: 20px; font-size: 11px; font-weight: 600; }
+    .badge-green  { background: var(--green-bg);  color: var(--green); }
+    .badge-dark   { background: #e8e8e8;           color: var(--ink2); }
+    .badge-purple { background: var(--purple-bg);  color: var(--purple); }
+    .badge-amber  { background: var(--amber-bg);   color: var(--amber); }
+    .badge-red    { background: var(--red-bg);      color: var(--red); }
+    .badge-blue   { background: var(--blue-bg);     color: var(--blue); }
+
+    /* KEY BOX */
+    .key-box { background: #f0fdf4; border: 1.5px solid #86efac; border-radius: 12px; padding: 18px 20px; margin-top: 16px; text-align: center; display: none; }
+    .key-box.show { display: block; }
+    .key-value { font-family: 'DM Mono', monospace; font-size: 26px; font-weight: 500; letter-spacing: 6px; color: var(--green); }
+    .copy-btn { margin-top: 12px; padding: 6px 16px; border-radius: 8px; border: none; background: var(--green); color: white; font-size: 12px; font-weight: 600; cursor: pointer; font-family: 'Geist', sans-serif; }
+
+    /* SEARCH */
+    .filter-row { display: flex; gap: 10px; margin-bottom: 16px; flex-wrap: wrap; }
+    .search-input { flex: 1; min-width: 200px; padding: 9px 13px; border: 1.5px solid var(--border); border-radius: 9px; font-size: 13px; font-family: 'Geist', sans-serif; outline: none; transition: border-color .15s; }
+    .search-input:focus { border-color: var(--ink); }
+
+    /* STUDENT ITEM */
+    .student-item { display: flex; align-items: center; gap: 14px; padding: 13px 16px; border-radius: 10px; border: 1px solid var(--border); background: var(--bg); margin-bottom: 8px; }
+    .student-item:hover { border-color: #bbb; }
+    .s-avatar { width: 38px; height: 38px; border-radius: 50%; background: var(--ink); color: #fff; font-weight: 700; font-size: 14px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; font-family: 'Instrument Serif', serif; }
+    .s-info { flex: 1; min-width: 0; }
+    .s-name { font-weight: 600; font-size: 13px; color: var(--ink); }
+    .s-meta { font-size: 12px; color: var(--muted); margin-top: 2px; }
+    .s-actions { display: flex; gap: 6px; flex-shrink: 0; flex-wrap: wrap; align-items: center; }
+
+    /* COURSE ITEM */
+    .course-item { display: flex; align-items: center; gap: 14px; padding: 14px 16px; border-radius: 10px; border: 1px solid var(--border); background: var(--bg); margin-bottom: 8px; }
+    .c-info { flex: 1; min-width: 0; }
+    .c-name { font-weight: 600; font-size: 13px; color: var(--ink); }
+    .c-meta { font-size: 12px; color: var(--muted); margin-top: 3px; }
+    .c-key { font-family: 'DM Mono', monospace; font-size: 13px; font-weight: 500; background: #f0fdf4; color: var(--green); padding: 3px 10px; border-radius: 6px; letter-spacing: 2px; flex-shrink: 0; }
+    .del-btn { padding: 5px 10px; border-radius: 7px; border: 1px solid #fecaca; background: var(--red-bg); color: var(--red); font-size: 12px; font-weight: 600; cursor: pointer; font-family: 'Geist', sans-serif; flex-shrink: 0; }
+    .del-btn:hover { opacity: .75; }
+
+    /* ASSIGNMENT STYLES */
+    .assign-item { border: 1px solid var(--border); border-radius: 10px; background: var(--bg); margin-bottom: 10px; overflow: hidden; }
+    .assign-header { display: flex; align-items: flex-start; gap: 12px; padding: 14px 16px; cursor: pointer; }
+    .assign-icon { width: 38px; height: 38px; border-radius: 9px; background: var(--purple-bg); color: var(--purple); font-size: 18px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+    .assign-meta { flex: 1; min-width: 0; }
+    .assign-title { font-weight: 600; font-size: 13px; color: var(--ink); }
+    .assign-sub { font-size: 12px; color: var(--muted); margin-top: 3px; display: flex; gap: 10px; flex-wrap: wrap; }
+    .assign-actions { display: flex; gap: 6px; flex-shrink: 0; align-items: center; }
+    .assign-chevron { font-size: 12px; color: var(--muted); transition: transform .2s; }
+    .assign-chevron.open { transform: rotate(180deg); }
+    .submissions-panel { display: none; border-top: 1px solid var(--border); background: #fafafa; }
+    .submissions-panel.open { display: block; }
+    .sub-item { display: flex; align-items: center; gap: 12px; padding: 10px 14px; border-radius: 9px; border: 1px solid var(--border); background: var(--surface); margin-bottom: 7px; }
+    .sub-info { flex: 1; min-width: 0; }
+    .sub-name { font-weight: 600; font-size: 13px; }
+    .sub-detail { font-size: 11px; color: var(--muted); margin-top: 2px; }
+    .grade-display { font-family: 'DM Mono', monospace; font-size: 13px; font-weight: 500; padding: 4px 10px; border-radius: 7px; }
+    .grade-display.graded { background: var(--purple-bg); color: var(--purple); }
+    .grade-display.pending { background: var(--amber-bg); color: var(--amber); }
+    .grade-save-btn { padding: 5px 12px; border-radius: 7px; border: none; background: var(--purple); color: #fff; font-size: 12px; font-weight: 600; cursor: pointer; font-family: 'Geist', sans-serif; }
+    .score-type-row { display: flex; gap: 8px; margin-bottom: 14px; }
+    .score-type-btn { flex: 1; padding: 8px; border: 1.5px solid var(--border); border-radius: 8px; font-size: 12px; font-weight: 600; font-family: 'Geist', sans-serif; cursor: pointer; background: var(--surface); color: var(--muted); text-align: center; }
+    .score-type-btn.active { border-color: var(--purple); background: var(--purple-bg); color: var(--purple); }
+    .due-chip { font-size: 11px; font-weight: 600; padding: 2px 8px; border-radius: 20px; }
+    .due-chip.overdue  { background: var(--red-bg);  color: var(--red); }
+    .due-chip.upcoming { background: var(--amber-bg); color: var(--amber); }
+    .due-chip.future   { background: var(--blue-bg);  color: var(--blue); }
+
+    /* ATTENDANCE TABS */
+    .tab-row { display: flex; gap: 8px; margin-bottom: 20px; border-bottom: 1.5px solid var(--border); padding-bottom: 16px; flex-wrap: wrap; }
+    .tab-btn { padding: 8px 16px; border-radius: 8px; border: 1.5px solid var(--border); font-size: 12px; font-weight: 600; font-family: 'Geist', sans-serif; cursor: pointer; background: var(--surface); color: var(--muted); transition: all .15s; }
+    .tab-btn.active { background: var(--ink); color: #fff; border-color: var(--ink); }
+    .tab-btn:hover:not(.active) { border-color: var(--ink); color: var(--ink); }
+
+    /* ATTENDANCE SESSION CARD */
+    .session-card { padding: 14px 16px; border: 1px solid var(--border); border-radius: 10px; background: var(--bg); margin-bottom: 8px; }
+    .session-card:hover { border-color: #bbb; }
+
+    /* MARK ATT MODAL — student checkbox list */
+    .att-student-row { display: flex; align-items: center; gap: 12px; padding: 10px 14px; border-radius: 9px; border: 1px solid var(--border); background: var(--surface); margin-bottom: 7px; cursor: pointer; transition: background .1s; }
+    .att-student-row:hover { background: var(--bg); }
+    .att-student-row input[type="checkbox"] { width: 18px; height: 18px; cursor: pointer; accent-color: var(--green); flex-shrink: 0; }
+
+    /* SUMMARY TABLE */
+    .summary-table { width: 100%; border-collapse: collapse; }
+    .summary-table th { padding: 12px 16px; text-align: left; font-size: 12px; font-weight: 600; color: var(--muted); border-bottom: 1px solid var(--border); background: var(--bg); }
+    .summary-table td { padding: 12px 16px; font-size: 13px; border-bottom: 1px solid var(--border); }
+
+    /* MODAL */
+    .modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,.4); z-index: 100; display: none; align-items: center; justify-content: center; }
+    .modal-overlay.open { display: flex; }
+    .modal { background: #fff; border-radius: 16px; padding: 28px; width: 90%; max-width: 480px; box-shadow: 0 20px 60px rgba(0,0,0,.2); max-height: 85vh; overflow-y: auto; }
+    .modal-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 20px; }
+    .modal-title { font-family: 'Instrument Serif', serif; font-size: 18px; }
+    .modal-close { border: none; background: #f0f0f0; border-radius: 7px; padding: 5px 10px; cursor: pointer; font-size: 14px; color: var(--muted); }
+
+    /* MISC */
+    .empty { text-align: center; padding: 40px 20px; color: var(--muted); font-size: 13px; }
+    .empty-icon { font-size: 32px; margin-bottom: 10px; }
+    .section-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px; flex-wrap: wrap; gap: 10px; }
+    .section-header .card-title { margin-bottom: 0; }
+    .count-badge { background: #e8e8e8; color: var(--ink2); font-size: 11px; font-weight: 700; padding: 3px 10px; border-radius: 20px; }
+    .list-wrap { max-height: 520px; overflow-y: auto; padding-right: 2px; }
+    .list-wrap::-webkit-scrollbar { width: 3px; }
+    .list-wrap::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+  </style>
 </head>
 <body>
-<div class="app">
 
-  <aside class="sidebar">
-    <div class="sidebar-brand">
-      <div class="brand-badge">F</div>
-      <div class="brand-title">Campus Connect</div>
-      <div class="brand-sub">Faculty Portal</div>
+<!-- ═══════════════════════ SIDEBAR ═══════════════════════ -->
+<aside class="sidebar">
+  <div class="sidebar-logo">
+    <div class="sidebar-logo-name">Campus Connect</div>
+    <div class="sidebar-logo-sub">Faculty Portal</div>
+  </div>
+  <nav>
+    <button class="nav-item active" onclick="showPage('students', this)">
+      <span>👥</span> Students
+    </button>
+    <button class="nav-item" onclick="showPage('courses', this)">
+      <span>📚</span> Courses
+    </button>
+    <button class="nav-item" onclick="showPage('attendance', this)">
+      <span>✅</span> Attendance
+    </button>
+    <button class="nav-item" onclick="showPage('assignments', this)">
+      <span>📝</span> Assignments
+    </button>
+    <button class="nav-item" onclick="showPage('resources', this)">
+      <span>📂</span> Resources
+    </button>
+  </nav>
+  <div class="sidebar-footer">
+    <button class="logout-btn" onclick="location.href='/logout'">🚪 Logout</button>
+  </div>
+</aside>
+
+<!-- ═══════════════════════ MAIN ═══════════════════════ -->
+<div class="main">
+  <header class="topbar">
+    <div>
+      <div class="page-label">Faculty Portal</div>
+      <div class="topbar-title" id="pageTitle">Students</div>
     </div>
-    <nav class="nav">
-      <div class="nav-section-label">Main</div>
-      <a class="nav-link active" onclick="showPage('dashboard')"><span class="nav-icon">⬛</span> Dashboard</a>
-      <a class="nav-link" onclick="showPage('students')"><span class="nav-icon">👨‍🎓</span> Students</a>
-      <a class="nav-link" onclick="showPage('academics')"><span class="nav-icon">📚</span> Academics</a>
-      <div class="nav-section-label" style="margin-top:8px;">Tools</div>
-      <a class="nav-link" onclick="showPage('attendance')"><span class="nav-icon">✅</span> Attendance<span class="nav-badge" id="pendingBadge">0</span></a>
-      <a class="nav-link" href="/faculty/courses"><span class="nav-icon">🎓</span> My Courses</a>
-      <a class="nav-link" onclick="showPage('resources')"><span class="nav-icon">📂</span> Resources</a>
-      <a class="nav-link" onclick="showPage('notify')"><span class="nav-icon">📣</span> Notify Students</a>
-    </nav>
-    <div class="sidebar-footer">
-      <a href="/logout" class="logout-link"><span>🚪</span> Logout</a>
+    <div class="topbar-right">
+      <span class="faculty-name-display" id="facultyNameDisplay">Faculty</span>
+      <div class="avatar" id="avatarLetter">F</div>
     </div>
-  </aside>
+  </header>
 
-  <main class="main">
-    <header class="topbar">
-      <div class="topbar-left">
-        <div class="label">Faculty Portal</div>
-        <div class="title" id="pageTitle">Dashboard</div>
-      </div>
-      <div class="topbar-right">
-        <div class="avatar-wrap">
-          <div class="avatar" id="avatarLetter">F</div>
-          <span class="avatar-name" id="facultyName">Faculty</span>
-        </div>
-      </div>
-    </header>
+  <div class="content">
 
-    <!-- ═══════════════ DASHBOARD ═══════════════ -->
-    <div class="page active" id="page-dashboard">
-      <div class="stats-grid">
-        <div class="stat-card green"><span class="stat-icon">👨‍🎓</span><div class="stat-label">Total Students</div><div class="stat-val" id="totalStudents">0</div><div class="stat-sub">Enrolled students</div></div>
-        <div class="stat-card amber"><span class="stat-icon">📝</span><div class="stat-label">Assignments</div><div class="stat-val" id="totalAssignments">0</div><div class="stat-sub">Active assignments</div></div>
-        <div class="stat-card blue"><span class="stat-icon">🧪</span><div class="stat-label">Exams</div><div class="stat-val" id="totalExams">0</div><div class="stat-sub">Scheduled exams</div></div>
-        <div class="stat-card green"><span class="stat-icon">📚</span><div class="stat-label">My Courses</div><div class="stat-val" id="totalCourses">0</div><div class="stat-sub">Active courses</div></div>
-      </div>
-
+    <!-- ══════════════ STUDENTS PAGE ══════════════ -->
+    <div class="page active" id="page-students">
       <div class="grid-2">
+
+        <!-- ADD STUDENT -->
         <div class="card">
-          <div class="card-header"><div><div class="card-title">📊 Attendance Overview</div><div class="card-sub">Campus-wide average</div></div></div>
-          <div style="font-family:'Syne',sans-serif;font-size:48px;font-weight:800;color:var(--accent);line-height:1;margin-bottom:10px;" id="avgAttendanceBig">0%</div>
-          <div class="progress-track"><div class="progress-fill" id="attendanceBar" style="width:0%"></div></div>
-          <div style="font-size:12px;color:var(--muted);margin-top:8px;" id="attendanceNote"></div>
+          <div class="card-title">Add Student</div>
+          <div class="field"><label>PRN *</label><input id="sPRN" placeholder="e.g. 202401040078"></div>
+          <div class="field"><label>Full Name *</label><input id="sName" placeholder="e.g. Rahul Sharma"></div>
+          <div class="field"><label>Email</label><input id="sEmail" type="email" placeholder="e.g. rahul@college.edu"></div>
+          <div class="field"><label>Class / Division</label><input id="sClass" placeholder="e.g. TE-IT-A"></div>
+          <div class="field">
+            <label>Enroll in Course (optional)</label>
+            <select id="sCourseSel"><option value="">— Select a course —</option></select>
+          </div>
+          <button class="btn btn-primary" onclick="addStudent()">Add Student</button>
+          <div class="msg" id="sMsg"></div>
         </div>
+
+        <!-- STUDENTS LIST -->
         <div class="card">
-          <div class="card-header"><div class="card-title">⚡ Quick Actions</div></div>
-          <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
-            <button class="btn btn-primary" onclick="showPage('attendance')">✅ Mark Attendance</button>
-            <button class="btn btn-amber"   onclick="showPage('academics')">📝 Add Assignment</button>
-            <button class="btn btn-outline" onclick="showPage('notify')">📣 Notify Students</button>
-            <button class="btn btn-outline" onclick="showPage('resources')">📂 Upload Resource</button>
-            <button class="btn btn-outline" onclick="location.href='/faculty/courses'">🎓 My Courses</button>
-            <button class="btn btn-outline" onclick="showPage('students')">👨‍🎓 View Students</button>
+          <div class="section-header">
+            <div class="card-title">All Students</div>
+            <span class="count-badge" id="studentCount">0</span>
+          </div>
+          <div class="filter-row">
+            <input class="search-input" id="searchInput" placeholder="Search by name, PRN or email…" oninput="filterStudents()">
+          </div>
+          <div class="list-wrap" id="studentList">
+            <div class="empty"><div class="empty-icon">👥</div>Loading...</div>
           </div>
         </div>
-      </div>
 
+      </div>
+    </div>
+
+    <!-- ══════════════ COURSES PAGE ══════════════ -->
+    <div class="page" id="page-courses">
       <div class="grid-2">
-        <div class="card">
-          <div class="card-header"><div class="card-title">🕐 Recent Activity</div></div>
-          <div id="activityList"><div class="empty-state"><div class="empty-icon">📋</div><p>No activity yet</p></div></div>
-        </div>
-        <div class="card">
-          <div class="card-header"><div class="card-title">📈 Grade Distribution</div></div>
-          <div id="gradeDistribution" style="display:flex;gap:10px;flex-wrap:wrap;"></div>
-        </div>
-      </div>
-    </div>
 
-    <!-- ═══════════════ STUDENTS ═══════════════ -->
-    <div class="page" id="page-students">
-      <div class="card">
-        <div class="card-header">
-          <div><div class="card-title">👨‍🎓 All Students</div><div class="card-sub" id="studentCountLabel">Loading...</div></div>
-          <div style="display:flex;gap:8px;">
-            <input id="searchStudent" placeholder="🔍 Search name, PRN, class..." style="width:260px;" oninput="filterStudents()">
-            <select id="classFilter" style="width:130px;" onchange="filterStudents()"><option value="">All Classes</option></select>
-          </div>
-        </div>
-        <div class="table-wrap">
-          <table>
-            <thead><tr><th>#</th><th>Student</th><th>Email</th><th>PRN</th><th>Class</th><th>Year</th><th>GPA</th><th>Attendance</th></tr></thead>
-            <tbody id="studentTableBody"><tr><td colspan="8" style="padding:40px;text-align:center;color:var(--muted);">Loading students...</td></tr></tbody>
-          </table>
-        </div>
-      </div>
-    </div>
-
-    <!-- ═══════════════ ACADEMICS ═══════════════ -->
-    <div class="page" id="page-academics">
-      <div class="tab-bar">
-        <button class="tab-btn active" onclick="showAcadTab('assignments', this)">📝 Assignments</button>
-        <button class="tab-btn" onclick="showAcadTab('exams', this)">🧪 Exams</button>
-        <button class="tab-btn" onclick="showAcadTab('courses', this)">🎓 Courses</button>
-      </div>
-
-      <!-- ASSIGNMENTS TAB -->
-      <div id="acad-assignments" class="grid-2">
+        <!-- CREATE COURSE -->
         <div class="card">
-          <div class="card-header"><div class="card-title">➕ Add Assignment</div></div>
-          <div class="input-group"><label>Title *</label><input id="aTitle" placeholder="e.g. Unit 3 Assignment"></div>
-          <div class="input-group"><label>Subject *</label><input id="aSubject" placeholder="e.g. Data Structures"></div>
-          <div class="input-group">
-            <label>Course
-              <span style="color:#9ca3af;font-weight:400;text-transform:none;letter-spacing:0;"> — enrolled students will see this</span>
-            </label>
-            <select id="aCourseSel"><option value="">Loading courses...</option></select>
-            <span id="aCourseNote" style="font-size:12px;color:var(--muted);margin-top:4px;display:block;"></span>
-          </div>
-          <div class="input-group"><label>Description</label><textarea id="aDesc" placeholder="Optional details..."></textarea></div>
-          <div class="input-group"><label>Due Date *</label><input type="date" id="aDueDate"></div>
-          <button class="btn btn-primary" onclick="addAssignment()" style="width:100%;">➕ Add Assignment</button>
-          <div id="aMsg" class="msg"></div>
-        </div>
-
-        <div class="card">
-          <div class="card-header">
-            <div class="card-title">📋 My Assignments</div>
-            <span id="assignmentCountBadge" class="badge badge-blue">0</span>
-          </div>
-          <div style="margin-bottom:14px;">
-            <select id="assignCourseFilter" onchange="loadAssignments()"
-              style="width:100%;padding:9px 12px;border-radius:8px;border:1.5px solid var(--border);font-size:13px;">
-              <option value="">All Courses</option>
+          <div class="card-title">Create Course</div>
+          <div class="field"><label>Course Name *</label><input id="cName" placeholder="e.g. Data Structures & Algorithms"></div>
+          <div class="field"><label>Course Code</label><input id="cCode" placeholder="e.g. CS301"></div>
+          <div class="field">
+            <label>Semester</label>
+            <select id="cSem">
+              <option value="">—</option>
+              <option>1</option><option>2</option><option>3</option><option>4</option>
+              <option>5</option><option>6</option><option>7</option><option>8</option>
             </select>
           </div>
-          <div id="assignmentList" style="max-height:500px;overflow-y:auto;">
-            <div class="empty-state"><div class="empty-icon">📝</div><p>No assignments yet</p></div>
+          <div class="field">
+            <label>Enrollment Key * <span style="font-weight:400;text-transform:none;font-size:10px;color:#aaa;">— students use this to join</span></label>
+            <input id="cKey" placeholder="e.g. DS2025" style="text-transform:uppercase;letter-spacing:2px;font-family:'DM Mono',monospace;" oninput="this.value=this.value.toUpperCase().replace(/\s/g,'')">
+          </div>
+          <div class="field"><label>Description (optional)</label><textarea id="cDesc" placeholder="Brief course description…"></textarea></div>
+          <button class="btn btn-primary" onclick="createCourse()">Create Course</button>
+          <div class="msg" id="cMsg"></div>
+          <div class="key-box" id="keyBox">
+            <div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:var(--green);margin-bottom:8px;">🔑 Enrollment Key — share with students</div>
+            <div class="key-value" id="keyValue">—</div>
+            <button class="copy-btn" onclick="copyKey()">📋 Copy Key</button>
           </div>
         </div>
-      </div>
 
-      <!-- EXAMS TAB -->
-      <div id="acad-exams" style="display:none;" class="grid-2">
+        <!-- COURSES LIST -->
         <div class="card">
-          <div class="card-header"><div class="card-title">➕ Schedule Exam</div></div>
-          <div class="input-group"><label>Subject *</label><input id="eSubject" placeholder="e.g. Operating Systems"></div>
-          <div class="input-group"><label>Exam Date *</label><input type="date" id="eDate"></div>
-          <div class="input-group"><label>Exam Type</label>
-            <select id="eType">
-              <option>Regular</option><option>Mid-Term</option><option>End-Term</option><option>Practical</option><option>Viva</option>
-            </select>
+          <div class="section-header">
+            <div class="card-title">My Courses</div>
+            <button class="btn btn-outline btn-sm" onclick="loadCourses()">↺ Refresh</button>
           </div>
-          <button class="btn btn-primary" onclick="addExam()" style="width:100%;">🧪 Schedule Exam</button>
-          <div id="eMsg" class="msg"></div>
+          <div class="list-wrap" id="courseList">
+            <div class="empty"><div class="empty-icon">📚</div>No courses yet.</div>
+          </div>
         </div>
-        <div class="card">
-          <div class="card-header"><div class="card-title">🗓️ Scheduled Exams</div><span id="examCountBadge" class="badge badge-amber">0</span></div>
-          <div id="examList" style="max-height:450px;overflow-y:auto;"><div class="empty-state"><div class="empty-icon">🧪</div><p>No exams scheduled</p></div></div>
-        </div>
-      </div>
 
-      <!-- COURSES TAB -->
-      <div id="acad-courses" style="display:none;" class="grid-2">
+      </div>
+    </div>
+
+    <!-- ══════════════ ATTENDANCE PAGE ══════════════ -->
+    <div class="page" id="page-attendance">
+      <div class="grid-full">
         <div class="card">
-          <div class="card-header"><div class="card-title">➕ Add New Course</div></div>
-          <div class="input-group"><label>Course Name *</label><input id="cName" placeholder="e.g. Data Structures"></div>
-          <div class="grid-2" style="gap:12px;">
-            <div class="input-group"><label>Course Code</label><input id="cCode" placeholder="e.g. CS301"></div>
-            <div class="input-group"><label>Semester</label>
-              <select id="cSem">
-                <option value="">—</option>
-                <option value="1">Sem 1</option><option value="2">Sem 2</option><option value="3">Sem 3</option>
-                <option value="4">Sem 4</option><option value="5">Sem 5</option><option value="6">Sem 6</option>
-                <option value="7">Sem 7</option><option value="8">Sem 8</option>
+          <div class="card-title">📊 Attendance Management</div>
+          <p style="font-size:13px;color:var(--muted);margin-bottom:16px;">Mark and track attendance by course and session.</p>
+
+          <!-- TABS -->
+          <div class="tab-row">
+            <button class="tab-btn active" id="attTabBtn-sessions" onclick="showAttTab('sessions', this)">📋 Sessions</button>
+            <button class="tab-btn" id="attTabBtn-create"   onclick="showAttTab('create', this)">➕ Create Session</button>
+            <button class="tab-btn" id="attTabBtn-summary"  onclick="showAttTab('summary', this)">📊 Summary</button>
+          </div>
+
+          <!-- TAB: Sessions List -->
+          <div id="att-tab-sessions" style="display:block;">
+            <div class="field">
+              <label>Select Course</label>
+              <select id="attCourseFilter" onchange="loadSessionsForCourse()">
+                <option value="">— Select a course —</option>
               </select>
             </div>
-          </div>
-          <div class="input-group">
-            <label>Total Lecture Sessions *</label>
-            <input type="number" id="cTotalSessions" placeholder="e.g. 48" min="1">
-          </div>
-          <div class="input-group">
-            <label>Total Lab Sessions</label>
-            <input type="number" id="cTotalLabSessions" placeholder="e.g. 24" min="0" value="0">
-          </div>
-          <div class="input-group"><label>Description (optional)</label><textarea id="cDesc" placeholder="Brief course description..."></textarea></div>
-          <button class="btn btn-primary" onclick="createCourse()" style="width:100%;">➕ Create Course</button>
-          <div id="courseMsg" class="msg"></div>
-        </div>
-        <div class="card">
-          <div class="card-header">
-            <div class="card-title">📚 My Courses</div>
-            <div style="display:flex;gap:8px;">
-              <button class="btn btn-outline btn-sm" onclick="loadMyCourses()">🔄 Refresh</button>
-              <a href="/faculty/courses" class="btn btn-primary btn-sm">🎓 Full Course Portal →</a>
+            <div id="sessionsList">
+              <div class="empty"><div class="empty-icon">📋</div>Select a course to view sessions.</div>
             </div>
           </div>
-          <div id="myCoursesList"><div class="empty-state"><div class="empty-icon">📚</div><p>No courses yet.</p></div></div>
+
+          <!-- TAB: Create Session -->
+          <div id="att-tab-create" style="display:none;">
+            <div class="field">
+              <label>Course *</label>
+              <select id="attCreateCourse">
+                <option value="">— Select a course —</option>
+              </select>
+            </div>
+            <div class="field">
+              <label>Session Date *</label>
+              <input id="attSessionDate" type="date">
+            </div>
+            <div class="field">
+              <label>Session Type</label>
+              <select id="attSessionType">
+                <option value="lecture">Lecture</option>
+                <option value="lab">Lab</option>
+                <option value="seminar">Seminar</option>
+              </select>
+            </div>
+            <div class="field">
+              <label>Topic (optional)</label>
+              <input id="attSessionTopic" placeholder="e.g. Arrays & Linked Lists">
+            </div>
+            <button class="btn btn-primary" onclick="createAttendanceSession()">Create & Mark Attendance</button>
+            <div class="msg" id="attCreateMsg"></div>
+          </div>
+
+          <!-- TAB: Summary -->
+          <div id="att-tab-summary" style="display:none;">
+            <div class="field">
+              <label>Select Course</label>
+              <select id="attSummaryCourse" onchange="loadSummaryForCourse()">
+                <option value="">— Select a course —</option>
+              </select>
+            </div>
+            <div id="summaryTable">
+              <div class="empty"><div class="empty-icon">📊</div>Select a course to view summary.</div>
+            </div>
+          </div>
+
         </div>
       </div>
     </div>
 
-    <!-- ═══════════════ ATTENDANCE ═══════════════ -->
-    <div class="page" id="page-attendance">
-      <div class="tab-bar">
-        <button class="tab-btn active" onclick="showAttTab('single', this)">Single Entry</button>
-        <button class="tab-btn" onclick="showAttTab('bulk', this)">Bulk Upload</button>
-        <button class="tab-btn" onclick="showAttTab('view', this)">View Records</button>
-      </div>
+    <!-- ══════════════ ASSIGNMENTS PAGE ══════════════ -->
+    <div class="page" id="page-assignments">
+      <div class="grid-2">
 
-      <div id="att-single" class="grid-2">
+        <!-- CREATE ASSIGNMENT -->
         <div class="card">
-          <div class="card-header"><div class="card-title">✅ Mark Attendance</div></div>
-          <div class="input-group"><label>Student *</label><select id="attStudent"><option value="">Select Student</option></select></div>
-          <div class="input-group"><label>Subject / Course *</label><input id="attSubject" placeholder="e.g. DBMS"></div>
-          <div class="grid-2" style="gap:12px;">
-            <div class="input-group"><label>Classes Attended *</label><input type="number" id="attAttended" placeholder="e.g. 18" min="0"></div>
-            <div class="input-group"><label>Total Classes *</label><input type="number" id="attTotal" placeholder="e.g. 24" min="1"></div>
+          <div class="card-title">Create Assignment</div>
+          <div class="field">
+            <label>Course *</label>
+            <select id="aCourseSel"><option value="">— Select a course —</option></select>
           </div>
-          <div class="input-group"><label>Date</label><input type="date" id="attDate"></div>
-          <button class="btn btn-primary" onclick="updateAttendance()" style="width:100%;">✅ Save Attendance</button>
-          <div id="attMsg" class="msg"></div>
-        </div>
-        <div class="card">
-          <div class="card-header"><div class="card-title">ℹ️ Attendance Guide</div></div>
-          <div style="display:flex;flex-direction:column;gap:10px;">
-            <div style="padding:14px;border-radius:12px;background:#d1fae5;border:1px solid #a7f3d0;"><div style="font-weight:700;font-size:13px;color:#065f46;">✅ Good — 75% and above</div></div>
-            <div style="padding:14px;border-radius:12px;background:#fef3c7;border:1px solid #fde68a;"><div style="font-weight:700;font-size:13px;color:#92400e;">⚠️ Warning — 60% to 74%</div></div>
-            <div style="padding:14px;border-radius:12px;background:#fee2e2;border:1px solid #fecaca;"><div style="font-weight:700;font-size:13px;color:#991b1b;">❌ Critical — below 60%</div></div>
-            <p style="font-size:12px;color:var(--muted);">For full session-based attendance, use the <a href="/faculty/attendance" style="color:var(--accent2);font-weight:600;">Attendance Portal →</a></p>
+          <div class="field"><label>Assignment Title *</label><input id="aTitle" placeholder="e.g. ER Diagram — DBMS Lab"></div>
+          <div class="field"><label>Description / Instructions</label><textarea id="aDesc" placeholder="Brief instructions for students…"></textarea></div>
+          <div class="field"><label>Due Date</label><input id="aDue" type="datetime-local"></div>
+          <div class="field">
+            <label>Scoring Type</label>
+            <div class="score-type-row">
+              <button class="score-type-btn active" id="stypePercent" onclick="setScoringType('percentage')">% Percentage</button>
+              <button class="score-type-btn" id="stypeOutOf" onclick="setScoringType('outof')">Out of N</button>
+            </div>
           </div>
+          <div id="outOfField" class="field" style="display:none;">
+            <label>Total Marks *</label>
+            <input id="aTotalMarks" type="number" min="1" placeholder="e.g. 100">
+          </div>
+          <button class="btn btn-primary" onclick="createAssignment()">Create Assignment</button>
+          <div class="msg" id="aMsg"></div>
         </div>
-      </div>
 
-      <div id="att-bulk" style="display:none;" class="grid-2">
+        <!-- ASSIGNMENTS LIST -->
         <div class="card">
-          <div class="card-header"><div class="card-title">📥 Bulk Attendance</div></div>
-          <div class="input-group"><label>Subject *</label><input id="bulkSubject" placeholder="Subject name"></div>
-          <div class="input-group"><label>Date *</label><input type="date" id="bulkDate"></div>
-          <div style="padding:16px;border-radius:12px;background:var(--bg);border:2px dashed var(--border);text-align:center;margin-bottom:14px;">
-            <div style="font-size:32px;margin-bottom:8px;">📄</div>
-            <div style="font-size:13px;color:var(--muted);margin-bottom:10px;">Paste CSV: PRN, attended, total</div>
-            <textarea id="bulkCSV" placeholder="PRN123, 18, 24&#10;PRN456, 20, 24" style="width:100%;height:120px;font-family:monospace;font-size:12px;"></textarea>
+          <div class="section-header">
+            <div class="card-title">All Assignments</div>
+            <div style="display:flex;gap:8px;align-items:center;">
+              <select id="aFilterCourse" class="search-input" style="min-width:0;flex:unset;width:auto;padding:6px 10px;font-size:12px;" onchange="filterAssignments()">
+                <option value="">All Courses</option>
+              </select>
+              <button class="btn btn-outline btn-sm" onclick="loadAssignments()">↺</button>
+            </div>
           </div>
-          <button class="btn btn-primary" onclick="processBulkAttendance()" style="width:100%;">📥 Process</button>
-          <div id="bulkMsg" class="msg"></div>
+          <div class="list-wrap" id="assignmentList" style="max-height:600px;">
+            <div class="empty"><div class="empty-icon">📝</div>No assignments yet.</div>
+          </div>
         </div>
-        <div class="card">
-          <div class="card-header"><div class="card-title">📊 Results</div></div>
-          <div id="bulkResults"><div class="empty-state"><div class="empty-icon">📋</div><p>Upload to see results</p></div></div>
-        </div>
-      </div>
 
-      <div id="att-view" style="display:none;">
-        <div class="card">
-          <div class="card-header"><div class="card-title">📊 Attendance Records</div><button class="btn btn-outline btn-sm" onclick="loadAttendanceRecords()">🔄 Refresh</button></div>
-          <div class="table-wrap">
-            <table>
-              <thead><tr><th>Student</th><th>Subject</th><th>Attended</th><th>Total</th><th>%</th><th>Status</th><th>Date</th></tr></thead>
-              <tbody id="attendanceTableBody"><tr><td colspan="7" style="padding:30px;text-align:center;color:var(--muted);">Click Refresh to load</td></tr></tbody>
-            </table>
-          </div>
-        </div>
       </div>
     </div>
 
-    <!-- ═══════════════ RESOURCES ═══════════════ -->
+    <!-- ══════════════ RESOURCES PAGE ══════════════ -->
     <div class="page" id="page-resources">
       <div class="grid-2">
+
+        <!-- UPLOAD -->
         <div class="card">
-          <div class="card-header"><div class="card-title">📂 Upload Resource</div></div>
-          <div class="input-group"><label>Title *</label><input id="resTitle" placeholder="e.g. Unit 4 Notes - DBMS"></div>
-          <div class="input-group"><label>Subject</label><input id="resSubject" placeholder="e.g. Database Management"></div>
-          <div class="grid-2" style="gap:12px;">
-            <div class="input-group"><label>Semester</label>
-              <select id="resSemester"><option value="">All</option><option value="1">Sem 1</option><option value="2">Sem 2</option><option value="3">Sem 3</option><option value="4">Sem 4</option><option value="5">Sem 5</option><option value="6">Sem 6</option><option value="7">Sem 7</option><option value="8">Sem 8</option></select>
-            </div>
-            <div class="input-group"><label>Type</label>
-              <select id="resType"><option>Notes</option><option>PPT</option><option>PDF</option><option>Assignment</option></select>
-            </div>
+          <div class="card-title">Upload Resource</div>
+          <div class="field"><label>Title *</label><input id="resTitle" placeholder="e.g. Unit 3 Notes — DBMS"></div>
+          <div class="field"><label>Subject</label><input id="resSubject" placeholder="e.g. Database Management Systems"></div>
+          <div class="field">
+            <label>Semester</label>
+            <select id="resSemester">
+              <option value="">— Select —</option>
+              <option>1</option><option>2</option><option>3</option><option>4</option>
+              <option>5</option><option>6</option><option>7</option><option>8</option>
+            </select>
           </div>
-          <div class="input-group"><label>File * (max 20MB)</label><input type="file" id="resFile" accept=".pdf,.ppt,.pptx,.doc,.docx"></div>
-          <button class="btn btn-primary" onclick="uploadResource()" style="width:100%;">📤 Upload</button>
-          <div id="resMsg" class="msg"></div>
-          <div id="uploadProgress" style="display:none;margin-top:10px;">
-            <div style="font-size:12px;color:var(--muted);margin-bottom:6px;">Uploading...</div>
-            <div class="progress-track"><div class="progress-fill" id="uploadBar" style="width:0%"></div></div>
+          <div class="field">
+            <label>Type</label>
+            <select id="resType">
+              <option value="Notes">Notes</option>
+              <option value="PPT">PPT</option>
+              <option value="PDF">PDF</option>
+              <option value="Assignment">Assignment</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>File * <span style="font-weight:400;text-transform:none;font-size:10px;color:#aaa;">PDF, PPT, DOC — max 20 MB</span></label>
+            <input type="file" id="resFile" accept=".pdf,.ppt,.pptx,.doc,.docx" style="padding:8px;border:1.5px dashed var(--border);border-radius:9px;width:100%;font-size:13px;cursor:pointer;">
+          </div>
+          <div id="uploadProgress" style="display:none;margin-bottom:10px;">
+            <div style="height:5px;background:#e5e7eb;border-radius:5px;overflow:hidden;">
+              <div id="uploadBar" style="height:5px;width:0%;background:var(--green);border-radius:5px;transition:width .2s;"></div>
+            </div>
+            <div style="font-size:11px;color:var(--muted);margin-top:4px;">Uploading…</div>
+          </div>
+          <button class="btn btn-primary" onclick="uploadResource()">Upload Resource</button>
+          <div class="msg" id="resMsg"></div>
+        </div>
+
+        <!-- MY RESOURCES -->
+        <div class="card">
+          <div class="section-header">
+            <div class="card-title">My Uploads</div>
+            <button class="btn btn-outline btn-sm" onclick="loadMyResources()">↺ Refresh</button>
+          </div>
+          <div class="list-wrap" id="resourcesList" style="max-height:600px;">
+            <div class="empty"><div class="empty-icon">📂</div>No resources uploaded yet.</div>
           </div>
         </div>
-        <div class="card">
-          <div class="card-header"><div class="card-title">📚 Uploaded Resources</div><button class="btn btn-outline btn-sm" onclick="loadMyResources()">🔄 Refresh</button></div>
-          <div id="resourcesList"><div class="empty-state"><div class="empty-icon">📂</div><p>No resources uploaded yet</p></div></div>
-        </div>
+
       </div>
     </div>
 
-    <!-- ═══════════════ NOTIFY ═══════════════ -->
-    <div class="page" id="page-notify">
-      <div class="grid-2">
-        <div class="card">
-          <div class="card-header"><div class="card-title">📣 Send Notification</div></div>
-          <div class="input-group"><label>Target *</label>
-            <select id="notifyTarget"><option value="student">All Students</option><option value="alumni">All Alumni</option><option value="faculty">All Faculty</option></select>
-          </div>
-          <div class="input-group"><label>Type</label>
-            <select id="notifyType"><option value="general">📢 General</option><option value="assignment">📝 Assignment</option><option value="exam">🧪 Exam Alert</option><option value="attendance">✅ Attendance</option><option value="result">🎓 Results</option></select>
-          </div>
-          <div class="input-group"><label>Message *</label><textarea id="notifyMessage" placeholder="Write your message..." style="min-height:120px;"></textarea></div>
-          <div style="margin-bottom:14px;"><span style="font-size:12px;color:var(--muted);" id="charCount">0 / 500 characters</span></div>
-          <button class="btn btn-primary" onclick="sendNotification()" style="width:100%;">📣 Send</button>
-          <div id="notifyMsg" class="msg"></div>
-        </div>
-        <div class="card">
-          <div class="card-header"><div class="card-title">📋 Sent Notifications</div><button class="btn btn-outline btn-sm" onclick="loadSentNotifications()">🔄 Refresh</button></div>
-          <div style="margin-bottom:14px;padding:14px;border-radius:12px;background:var(--bg);border:1px solid var(--border);">
-            <div style="font-size:12px;color:var(--muted);margin-bottom:8px;font-weight:600;text-transform:uppercase;letter-spacing:.3px;">Quick Templates</div>
-            <div style="display:flex;flex-wrap:wrap;gap:6px;">
-              <button class="btn btn-outline btn-sm" onclick="setTemplate('exam')">🧪 Exam</button>
-              <button class="btn btn-outline btn-sm" onclick="setTemplate('assignment')">📝 Assignment</button>
-              <button class="btn btn-outline btn-sm" onclick="setTemplate('attendance')">✅ Attendance</button>
-              <button class="btn btn-outline btn-sm" onclick="setTemplate('result')">🎓 Results</button>
-            </div>
-          </div>
-          <div id="sentNotificationsList"><div class="empty-state"><div class="empty-icon">📣</div><p>No notifications sent yet</p></div></div>
-        </div>
-      </div>
-    </div>
+  </div><!-- end content -->
+</div><!-- end main -->
 
-  </main>
+<!-- ═══════════════════════ MODALS ═══════════════════════ -->
+
+<!-- ENROLL STUDENT MODAL -->
+<div class="modal-overlay" id="enrollModal">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title">Enroll in Course</div>
+      <button class="modal-close" onclick="closeEnrollModal()">✕</button>
+    </div>
+    <p style="font-size:13px;color:var(--ink2);margin-bottom:16px;">Student: <strong id="enrollStudentName">—</strong></p>
+    <div class="field">
+      <label>Select Course *</label>
+      <select id="enrollCourseSelect"><option value="">— Select a course —</option></select>
+    </div>
+    <button class="btn btn-primary" onclick="submitEnroll()">Enroll Student</button>
+    <div class="msg" id="enrollMsg"></div>
+  </div>
 </div>
-<script src="/dashboards/faculty/js/faculty-dashboard-new.js"></script>
+
+<!-- GRADE SUBMISSION MODAL -->
+<div class="modal-overlay" id="gradeModal">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title">Grade Submission</div>
+      <button class="modal-close" onclick="closeGradeModal()">✕</button>
+    </div>
+    <p style="font-size:13px;color:var(--ink2);margin-bottom:4px;">Student: <strong id="gradeStudentName">—</strong></p>
+    <p style="font-size:13px;color:var(--ink2);margin-bottom:16px;">Assignment: <strong id="gradeAssignTitle">—</strong></p>
+    <div class="field">
+      <label id="gradeScoreLabel">Score *</label>
+      <div style="display:flex;align-items:center;gap:8px;">
+        <input id="gradeScoreInput" type="number" min="0" placeholder="0" style="width:90px;padding:10px 13px;border:1.5px solid var(--border);border-radius:9px;font-size:16px;font-family:'DM Mono',monospace;text-align:center;outline:none;">
+        <span id="gradeDenomDisplay" style="font-size:14px;color:var(--muted);font-family:'DM Mono',monospace;"></span>
+      </div>
+    </div>
+    <div class="field">
+      <label>Feedback (optional)</label>
+      <textarea id="gradeFeedback" placeholder="Write feedback for the student…" style="min-height:60px;"></textarea>
+    </div>
+    <button class="btn btn-primary" onclick="submitGrade()" style="background:var(--purple);">Save Grade</button>
+    <div class="msg" id="gradeMsg"></div>
+  </div>
+</div>
+
+<!-- MARK ATTENDANCE MODAL -->
+<div class="modal-overlay" id="markAttModal">
+  <div class="modal" style="max-width:520px;">
+    <div class="modal-header">
+      <div class="modal-title" id="markAttTitle">Mark Attendance</div>
+      <button class="modal-close" onclick="closeMarkAttModal()">✕</button>
+    </div>
+    <div style="display:flex;gap:8px;margin-bottom:14px;">
+      <button onclick="markAll(true)"  class="btn btn-outline btn-sm" style="flex:1;background:var(--green-bg);border-color:var(--green);color:var(--green);">✅ All Present</button>
+      <button onclick="markAll(false)" class="btn btn-outline btn-sm" style="flex:1;background:var(--red-bg);border-color:var(--red);color:var(--red);">❌ All Absent</button>
+    </div>
+    <div id="markAttBody">
+      <div class="empty"><div class="empty-icon">⏳</div>Loading students...</div>
+    </div>
+    <button class="btn btn-primary" onclick="saveAttendance()" style="margin-top:14px;">💾 Save Attendance</button>
+    <div class="msg" id="markAttMsg"></div>
+  </div>
+</div>
+
+
+<!-- ═══════════════════════ JAVASCRIPT ═══════════════════════ -->
+<script>
+"use strict";
+
+/* ─────────────────────────────────────────
+   STATE
+───────────────────────────────────────── */
+let courses            = [];
+let allStudents        = [];
+let allAssignments     = [];
+let enrollTargetId     = null;
+let currentScoringType = 'percentage';
+let currentSessionId   = null; // used by mark-attendance modal
+let gradeTarget        = { submissionId: null, assignId: null, studentId: null, scoringType: 'percentage', totalMarks: null };
+
+/* ─────────────────────────────────────────
+   INIT
+───────────────────────────────────────── */
+document.addEventListener("DOMContentLoaded", async () => {
+  loadFacultyInfo();
+  // ✅ CRITICAL: await loadCourses so dropdowns are ready before any tab opens
+  await loadCourses();
+  loadAllStudents();
+  // Set today's date on session create form
+  const today = new Date().toISOString().split("T")[0];
+  const el = document.getElementById("attSessionDate");
+  if (el) el.value = today;
+});
+
+/* ─────────────────────────────────────────
+   PAGE NAVIGATION
+───────────────────────────────────────── */
+function showPage(name, btn) {
+  document.querySelectorAll(".page").forEach(p => p.classList.remove("active"));
+  document.querySelectorAll(".nav-item").forEach(b => b.classList.remove("active"));
+
+  const page = document.getElementById("page-" + name);
+  if (page) page.classList.add("active");
+  if (btn) btn.classList.add("active");
+
+  const titles = {
+    students:   "Students",
+    courses:    "Courses",
+    attendance: "Attendance",
+    assignments:"Assignments",
+    resources:  "Resources"
+  };
+  document.getElementById("pageTitle").innerText = titles[name] || name;
+  history.replaceState(null, "", "#" + name);
+
+  // Page-specific loaders
+  if (name === "assignments") loadAssignments();
+  if (name === "resources")   loadMyResources();
+  if (name === "attendance")  initAttendancePage();
+}
+
+/* ─────────────────────────────────────────
+   FACULTY INFO
+───────────────────────────────────────── */
+function loadFacultyInfo() {
+  fetch("/faculty/data", { credentials: "include" })
+    .then(r => r.json())
+    .then(d => {
+      const name = d.name || "Faculty";
+      const nameEl = document.getElementById("facultyNameDisplay");
+      const avatarEl = document.getElementById("avatarLetter");
+      if (nameEl) nameEl.innerText = name;
+      if (avatarEl) avatarEl.innerText = name[0].toUpperCase();
+    })
+    .catch(() => {});
+}
+
+/* ─────────────────────────────────────────
+   COURSES — load and populate ALL dropdowns
+───────────────────────────────────────── */
+function loadCourses() {
+  return fetch("/faculty/courses/my", { credentials: "include" })
+    .then(r => r.json())
+    .then(data => {
+      courses = Array.isArray(data) ? data : [];
+      console.log("[loadCourses] loaded:", courses.length, "courses", courses);
+      renderCourses();
+      populateAllCourseDropdowns();
+    })
+    .catch(err => {
+      console.error("[loadCourses] error:", err);
+    });
+}
+
+/* Populates EVERY course dropdown on the page from the `courses` array */
+function populateAllCourseDropdowns() {
+  if (!courses.length) {
+    // Still set an empty placeholder so user knows
+    const empOpt = `<option value="">— No courses yet —</option>`;
+    setDropdown("sCourseSel",       empOpt);
+    setDropdown("attCourseFilter",  `<option value="">— Select a course —</option>`);
+    setDropdown("attCreateCourse",  `<option value="">— Select a course —</option>`);
+    setDropdown("attSummaryCourse", `<option value="">— Select a course —</option>`);
+    setDropdown("aCourseSel",       `<option value="">— No courses — create one first —</option>`);
+    setDropdown("aFilterCourse",    `<option value="">All Courses</option>`);
+    setDropdown("enrollCourseSelect", empOpt);
+    return;
+  }
+
+  const courseOpts = courses.map(c =>
+    `<option value="${c.id}">${esc(c.course_name || c.name || "—")}${c.course_code ? " (" + esc(c.course_code) + ")" : ""}${c.semester ? " · Sem " + c.semester : ""}</option>`
+  ).join("");
+
+  setDropdown("sCourseSel",       `<option value="">— Optional course —</option>` + courseOpts);
+  setDropdown("attCourseFilter",  `<option value="">— Select a course —</option>` + courseOpts);
+  setDropdown("attCreateCourse",  `<option value="">— Select a course —</option>` + courseOpts);
+  setDropdown("attSummaryCourse", `<option value="">— Select a course —</option>` + courseOpts);
+  setDropdown("aCourseSel",       `<option value="">— Select course —</option>` + courseOpts);
+  setDropdown("enrollCourseSelect",`<option value="">— Select a course —</option>` + courseOpts);
+
+  // Filter dropdown has "All Courses" as first option
+  setDropdown("aFilterCourse",
+    `<option value="">All Courses</option>` + courseOpts
+  );
+}
+
+function setDropdown(id, html) {
+  const el = document.getElementById(id);
+  if (el) el.innerHTML = html;
+}
+
+function renderCourses() {
+  const el = document.getElementById("courseList");
+  if (!el) return;
+  if (!courses.length) {
+    el.innerHTML = `<div class="empty"><div class="empty-icon">📚</div>No courses yet. Create one!</div>`;
+    return;
+  }
+  el.innerHTML = courses.map(c => `
+    <div class="course-item">
+      <div class="c-info">
+        <div class="c-name">${esc(c.course_name || c.name || "—")}</div>
+        <div class="c-meta">
+          ${c.course_code ? esc(c.course_code) + " · " : ""}
+          ${c.semester ? "Sem " + c.semester + " · " : ""}
+          ${c.enrolled_count || 0} students enrolled
+        </div>
+      </div>
+      ${c.enrollment_key ? `<span class="c-key">${esc(c.enrollment_key)}</span>` : ""}
+      <button class="del-btn" onclick="deleteCourse(${c.id}, '${esc(c.course_name || c.name || "")}')">Delete</button>
+    </div>`).join("");
+}
+
+function createCourse() {
+  const name = (document.getElementById("cName").value || "").trim();
+  const code = (document.getElementById("cCode").value || "").trim();
+  const sem  = document.getElementById("cSem").value || "";
+  const key  = (document.getElementById("cKey").value || "").trim();
+  const desc = (document.getElementById("cDesc").value || "").trim();
+  const msg  = document.getElementById("cMsg");
+  const keyBox = document.getElementById("keyBox");
+
+  if (!name) { showMsg(msg, "error", "⚠️ Course name is required"); return; }
+  if (!key)  { showMsg(msg, "error", "⚠️ Enrollment key is required"); return; }
+
+  keyBox.classList.remove("show");
+  showMsg(msg, "success", "⏳ Creating course…");
+
+  fetch("/faculty/courses/create", {
+    method: "POST", credentials: "include",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ name, code, semester: sem, description: desc, enrollment_key: key })
+  })
+  .then(r => r.json())
+  .then(d => {
+    if (d.success) {
+      showMsg(msg, "success", "✅ Course created!");
+      document.getElementById("keyValue").innerText = d.enrollment_key || key;
+      keyBox.classList.add("show");
+      clearFields(["cName","cCode","cDesc","cKey"]);
+      document.getElementById("cSem").value = "";
+      loadCourses(); // refresh all dropdowns too
+    } else {
+      showMsg(msg, "error", "❌ " + (d.message || "Failed"));
+    }
+  })
+  .catch(() => showMsg(msg, "error", "❌ Network error"));
+}
+
+function deleteCourse(id, name) {
+  if (!confirm(`Delete course "${name}"? This cannot be undone.`)) return;
+  fetch("/faculty/courses/delete", {
+    method: "POST", credentials: "include",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ course_id: id })
+  })
+  .then(r => r.json())
+  .then(d => { if (d.success) loadCourses(); else alert(d.message || "Failed"); })
+  .catch(() => alert("Network error"));
+}
+
+function copyKey() {
+  const key = document.getElementById("keyValue").innerText;
+  navigator.clipboard.writeText(key)
+    .then(() => {
+      const btn = document.querySelector(".copy-btn");
+      if (btn) { btn.innerText = "✅ Copied!"; setTimeout(() => btn.innerText = "📋 Copy Key", 1800); }
+    })
+    .catch(() => prompt("Copy this key:", key));
+}
+
+/* ─────────────────────────────────────────
+   STUDENTS
+───────────────────────────────────────── */
+function loadAllStudents() {
+  fetch("/faculty/students/list", { credentials: "include" })
+    .then(r => r.json())
+    .then(data => {
+      allStudents = Array.isArray(data) ? data : [];
+      renderStudents(allStudents);
+    })
+    .catch(() => {
+      document.getElementById("studentList").innerHTML =
+        `<div class="empty"><div class="empty-icon">⚠️</div>Failed to load students.</div>`;
+    });
+}
+
+function addStudent() {
+  const prn      = (document.getElementById("sPRN").value   || "").trim();
+  const name     = (document.getElementById("sName").value  || "").trim();
+  const email    = (document.getElementById("sEmail").value || "").trim();
+  const cls      = (document.getElementById("sClass").value || "").trim();
+  const courseId = document.getElementById("sCourseSel").value || null;
+  const msg      = document.getElementById("sMsg");
+
+  if (!prn)  { showMsg(msg, "error", "⚠️ PRN is required");  return; }
+  if (!name) { showMsg(msg, "error", "⚠️ Name is required"); return; }
+
+  showMsg(msg, "success", "⏳ Adding student…");
+
+  fetch("/faculty/students/add", {
+    method: "POST", credentials: "include",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ prn, name, email, class_name: cls, course_id: courseId })
+  })
+  .then(r => r.json())
+  .then(d => {
+    if (d.success) {
+      showMsg(msg, "success", "✅ Student added!");
+      clearFields(["sPRN","sName","sEmail","sClass"]);
+      document.getElementById("sCourseSel").value = "";
+      loadAllStudents();
+    } else {
+      showMsg(msg, "error", "❌ " + (d.message || "Failed"));
+    }
+  })
+  .catch(() => showMsg(msg, "error", "❌ Network error"));
+}
+
+function renderStudents(list) {
+  const el    = document.getElementById("studentList");
+  const badge = document.getElementById("studentCount");
+  if (badge) badge.innerText = list.length;
+  if (!list.length) {
+    el.innerHTML = `<div class="empty"><div class="empty-icon">👥</div>No students found.</div>`;
+    return;
+  }
+  el.innerHTML = list.map(s => `
+    <div class="student-item">
+      <div class="s-avatar">${(s.username || "?")[0].toUpperCase()}</div>
+      <div class="s-info">
+        <div class="s-name">${esc(s.username)}</div>
+        <div class="s-meta">
+          ${s.prn ? `PRN: <strong style="color:var(--ink2);">${esc(s.prn)}</strong>` : "No PRN"}
+          ${s.email      ? ` · ${esc(s.email)}`      : ""}
+          ${s.class_name ? ` · ${esc(s.class_name)}` : ""}
+        </div>
+      </div>
+      <div class="s-actions">
+        <button class="btn-green" onclick="openEnrollModal(${s.id}, '${esc(s.username)}')">+ Enroll</button>
+      </div>
+    </div>`).join("");
+}
+
+function filterStudents() {
+  const q = (document.getElementById("searchInput").value || "").toLowerCase();
+  if (!q) { renderStudents(allStudents); return; }
+  renderStudents(allStudents.filter(s =>
+    (s.username   || "").toLowerCase().includes(q) ||
+    (s.prn        || "").toLowerCase().includes(q) ||
+    (s.email      || "").toLowerCase().includes(q) ||
+    (s.class_name || "").toLowerCase().includes(q)
+  ));
+}
+
+/* ─────────────────────────────────────────
+   ENROLL MODAL
+───────────────────────────────────────── */
+function openEnrollModal(studentId, studentName) {
+  enrollTargetId = studentId;
+  document.getElementById("enrollStudentName").innerText = studentName;
+  document.getElementById("enrollMsg").innerText = "";
+  // Re-populate in case courses changed
+  setDropdown("enrollCourseSelect",
+    `<option value="">— Select a course —</option>` +
+    courses.map(c => `<option value="${c.id}">${esc(c.course_name || c.name || "—")}${c.course_code ? " ("+esc(c.course_code)+")" : ""}</option>`).join("")
+  );
+  document.getElementById("enrollModal").classList.add("open");
+}
+function closeEnrollModal() {
+  document.getElementById("enrollModal").classList.remove("open");
+  enrollTargetId = null;
+}
+function submitEnroll() {
+  const courseId = document.getElementById("enrollCourseSelect").value;
+  const msg      = document.getElementById("enrollMsg");
+  if (!courseId) { showMsg(msg, "error", "⚠️ Select a course"); return; }
+  if (!enrollTargetId) return;
+  showMsg(msg, "success", "⏳ Enrolling…");
+  fetch("/faculty/students/enroll", {
+    method: "POST", credentials: "include",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ student_id: enrollTargetId, course_id: courseId })
+  })
+  .then(r => r.json())
+  .then(d => {
+    if (d.success) {
+      showMsg(msg, "success", "✅ Enrolled!");
+      setTimeout(() => { closeEnrollModal(); loadAllStudents(); }, 1000);
+    } else {
+      showMsg(msg, "error", "❌ " + (d.message || "Failed"));
+    }
+  })
+  .catch(() => showMsg(msg, "error", "❌ Network error"));
+}
+
+/* ─────────────────────────────────────────
+   ATTENDANCE
+───────────────────────────────────────── */
+function initAttendancePage() {
+  // If courses haven't been loaded yet, load them first
+  if (courses.length === 0) {
+    loadCourses(); // populates all dropdowns including attendance ones
+  } else {
+    populateAllCourseDropdowns(); // just re-sync dropdowns
+  }
+  // Show Sessions tab by default
+  showAttTab('sessions', document.getElementById("attTabBtn-sessions"));
+}
+
+function showAttTab(tab, btn) {
+  ["sessions","create","summary"].forEach(t => {
+    const el = document.getElementById("att-tab-" + t);
+    if (el) el.style.display = "none";
+  });
+  const tabEl = document.getElementById("att-tab-" + tab);
+  if (tabEl) tabEl.style.display = "block";
+
+  document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+  if (btn) btn.classList.add("active");
+}
+
+/* Sessions tab: load sessions for selected course */
+function loadSessionsForCourse() {
+  const courseId = document.getElementById("attCourseFilter").value;
+  const el = document.getElementById("sessionsList");
+  if (!courseId) {
+    el.innerHTML = `<div class="empty"><div class="empty-icon">📋</div>Select a course to view sessions.</div>`;
+    return;
+  }
+  el.innerHTML = `<div class="empty"><div class="empty-icon">⏳</div>Loading sessions...</div>`;
+
+  fetch(`/faculty/attendance/sessions?course_id=${courseId}`, { credentials: "include" })
+    .then(r => r.json())
+    .then(sessions => {
+      if (!Array.isArray(sessions) || !sessions.length) {
+        el.innerHTML = `<div class="empty"><div class="empty-icon">📋</div>No sessions yet. Use "Create Session" tab to add one.</div>`;
+        return;
+      }
+      el.innerHTML = sessions.map(s => {
+        const presentCount = s.present_count || 0;
+        const totalCount   = s.total_enrolled || 0;
+        const pct = totalCount > 0 ? Math.round(presentCount / totalCount * 100) : 0;
+        const badgeClass = pct >= 75 ? "badge-green" : pct >= 60 ? "badge-amber" : "badge-red";
+        return `
+          <div class="session-card">
+            <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:10px;flex-wrap:wrap;">
+              <div style="flex:1;min-width:0;">
+                <div style="font-weight:600;font-size:13px;">
+                  📅 ${esc(s.session_date || "—")}
+                  <span class="badge badge-dark" style="margin-left:6px;">${esc(s.session_type || "Lecture")}</span>
+                </div>
+                ${s.topic ? `<div style="font-size:12px;color:var(--muted);margin-top:2px;">📌 ${esc(s.topic)}</div>` : ""}
+                <div style="font-size:12px;color:var(--muted);margin-top:4px;">
+                  <span class="badge ${badgeClass}">${presentCount}/${totalCount} present (${pct}%)</span>
+                </div>
+              </div>
+              <button class="btn btn-outline btn-sm" onclick="openMarkAttModal(${s.id}, '${esc(s.session_date)}')">
+                ✏️ Mark Attendance
+              </button>
+            </div>
+          </div>`;
+      }).join("");
+    })
+    .catch(err => {
+      console.error("[sessions] error:", err);
+      el.innerHTML = `<div class="empty"><div class="empty-icon">⚠️</div>Failed to load sessions.</div>`;
+    });
+}
+
+/* Create session */
+function createAttendanceSession() {
+  const courseId = (document.getElementById("attCreateCourse").value || "").trim();
+  const date     = (document.getElementById("attSessionDate").value || "").trim();
+  const type     = (document.getElementById("attSessionType").value || "lecture");
+  const topic    = (document.getElementById("attSessionTopic").value || "").trim();
+  const msg      = document.getElementById("attCreateMsg");
+
+  if (!courseId) { showMsg(msg, "error", "⚠️ Course is required"); return; }
+  if (!date)     { showMsg(msg, "error", "⚠️ Date is required");   return; }
+
+  showMsg(msg, "success", "⏳ Creating session…");
+
+  fetch("/faculty/attendance/session/create", {
+    method: "POST", credentials: "include",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ course_id: courseId, session_date: date, session_type: type, topic })
+  })
+  .then(r => r.json())
+  .then(d => {
+    if (d.success) {
+      showMsg(msg, "success", "✅ Session created! Opening attendance sheet…");
+      // Clear form
+      document.getElementById("attCreateCourse").value = "";
+      document.getElementById("attSessionTopic").value = "";
+      // Auto-open mark attendance modal for the new session
+      setTimeout(() => {
+        openMarkAttModal(d.session_id, date);
+        // Also switch to sessions tab and filter to this course
+        document.getElementById("attCourseFilter").value = courseId;
+        showAttTab("sessions", document.getElementById("attTabBtn-sessions"));
+        loadSessionsForCourse();
+      }, 600);
+    } else {
+      showMsg(msg, "error", "❌ " + (d.message || "Failed"));
+    }
+  })
+  .catch(() => showMsg(msg, "error", "❌ Network error"));
+}
+
+/* Summary tab */
+function loadSummaryForCourse() {
+  const courseId = document.getElementById("attSummaryCourse").value;
+  const el = document.getElementById("summaryTable");
+  if (!courseId) {
+    el.innerHTML = `<div class="empty"><div class="empty-icon">📊</div>Select a course to view summary.</div>`;
+    return;
+  }
+  el.innerHTML = `<div class="empty"><div class="empty-icon">⏳</div>Loading summary…</div>`;
+
+  fetch(`/faculty/attendance/course-summary?course_id=${courseId}`, { credentials: "include" })
+    .then(r => r.json())
+    .then(data => {
+      if (!Array.isArray(data) || !data.length) {
+        el.innerHTML = `<div class="empty"><div class="empty-icon">📊</div>No attendance records yet.</div>`;
+        return;
+      }
+      el.innerHTML = `
+        <div style="overflow-x:auto;">
+          <table class="summary-table">
+            <thead>
+              <tr>
+                <th>Student</th>
+                <th>PRN</th>
+                <th style="text-align:center;">Total Sessions</th>
+                <th style="text-align:center;">Present</th>
+                <th style="text-align:center;">%</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${data.map(r => {
+                const pct = r.total_sessions > 0 ? Math.round(r.present_count / r.total_sessions * 100) : 0;
+                const badgeClass = pct >= 75 ? "badge-green" : pct >= 60 ? "badge-amber" : "badge-red";
+                return `<tr>
+                  <td style="font-weight:600;">${esc(r.student_name || r.username || "—")}</td>
+                  <td><span class="badge badge-blue">${esc(r.prn || "—")}</span></td>
+                  <td style="text-align:center;">${r.total_sessions}</td>
+                  <td style="text-align:center;">${r.present_count}</td>
+                  <td style="text-align:center;"><span class="badge ${badgeClass}">${pct}%</span></td>
+                </tr>`;
+              }).join("")}
+            </tbody>
+          </table>
+        </div>`;
+    })
+    .catch(err => {
+      console.error("[summary] error:", err);
+      el.innerHTML = `<div class="empty"><div class="empty-icon">⚠️</div>Failed to load summary.</div>`;
+    });
+}
+
+/* ─────────────────────────────────────────
+   MARK ATTENDANCE MODAL
+───────────────────────────────────────── */
+function openMarkAttModal(sessionId, sessionDate) {
+  currentSessionId = sessionId;
+  document.getElementById("markAttTitle").innerText = `Mark Attendance — ${sessionDate || "Session"}`;
+  document.getElementById("markAttMsg").innerText = "";
+  document.getElementById("markAttBody").innerHTML =
+    `<div class="empty"><div class="empty-icon">⏳</div>Loading students...</div>`;
+  document.getElementById("markAttModal").classList.add("open");
+
+  fetch(`/faculty/attendance/session/${sessionId}/students`, { credentials: "include" })
+    .then(r => r.json())
+    .then(students => {
+      const body = document.getElementById("markAttBody");
+      if (!Array.isArray(students) || !students.length) {
+        body.innerHTML = `<div class="empty"><div class="empty-icon">👥</div>No students enrolled in this course.</div>`;
+        return;
+      }
+      body.innerHTML = students.map(s => `
+        <label class="att-student-row" for="attCb-${s.id}">
+          <input type="checkbox" id="attCb-${s.id}" value="${s.id}" ${s.is_present ? "checked" : ""}>
+          <div class="s-avatar" style="width:32px;height:32px;font-size:12px;">${(s.username || "?")[0].toUpperCase()}</div>
+          <div style="flex:1;">
+            <div style="font-weight:600;font-size:13px;">${esc(s.username || "—")}</div>
+            <div style="font-size:11px;color:var(--muted);">PRN: ${esc(s.prn || "—")}</div>
+          </div>
+          <span id="attStatus-${s.id}" style="font-size:11px;font-weight:600;color:${s.is_present ? "var(--green)" : "var(--muted)"};">
+            ${s.is_present ? "Present" : "Absent"}
+          </span>
+        </label>`).join("");
+
+      // Live toggle text on checkbox change
+      students.forEach(s => {
+        const cb = document.getElementById("attCb-" + s.id);
+        const st = document.getElementById("attStatus-" + s.id);
+        if (cb && st) {
+          cb.addEventListener("change", () => {
+            st.style.color = cb.checked ? "var(--green)" : "var(--muted)";
+            st.innerText   = cb.checked ? "Present" : "Absent";
+          });
+        }
+      });
+    })
+    .catch(err => {
+      console.error("[markAtt] error:", err);
+      document.getElementById("markAttBody").innerHTML =
+        `<div class="empty"><div class="empty-icon">⚠️</div>Failed to load students.</div>`;
+    });
+}
+
+function markAll(present) {
+  document.querySelectorAll("#markAttBody input[type='checkbox']").forEach(cb => {
+    cb.checked = present;
+    const sid = cb.id.replace("attCb-", "");
+    const st  = document.getElementById("attStatus-" + sid);
+    if (st) { st.style.color = present ? "var(--green)" : "var(--muted)"; st.innerText = present ? "Present" : "Absent"; }
+  });
+}
+
+function saveAttendance() {
+  if (!currentSessionId) return;
+  const checkboxes = document.querySelectorAll("#markAttBody input[type='checkbox']");
+  const records = Array.from(checkboxes).map(cb => ({
+    student_id: parseInt(cb.value),
+    is_present: cb.checked
+  }));
+  const msg = document.getElementById("markAttMsg");
+  showMsg(msg, "success", "⏳ Saving…");
+
+  fetch(`/faculty/attendance/session/${currentSessionId}/mark`, {
+    method: "POST", credentials: "include",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ records })
+  })
+  .then(r => r.json())
+  .then(d => {
+    if (d.success) {
+      showMsg(msg, "success", "✅ Attendance saved!");
+      setTimeout(() => {
+        closeMarkAttModal();
+        loadSessionsForCourse(); // refresh session list to update counts
+      }, 800);
+    } else {
+      showMsg(msg, "error", "❌ " + (d.message || "Failed"));
+    }
+  })
+  .catch(() => showMsg(msg, "error", "❌ Network error"));
+}
+
+function closeMarkAttModal() {
+  document.getElementById("markAttModal").classList.remove("open");
+  currentSessionId = null;
+}
+
+/* ─────────────────────────────────────────
+   ASSIGNMENTS
+───────────────────────────────────────── */
+function setScoringType(type) {
+  currentScoringType = type;
+  document.getElementById("stypePercent").classList.toggle("active", type === "percentage");
+  document.getElementById("stypeOutOf").classList.toggle("active", type === "outof");
+  document.getElementById("outOfField").style.display = type === "outof" ? "block" : "none";
+}
+
+function createAssignment() {
+  const courseId   = document.getElementById("aCourseSel").value;
+  const title      = (document.getElementById("aTitle").value || "").trim();
+  const desc       = (document.getElementById("aDesc").value || "").trim();
+  const due        = document.getElementById("aDue").value || null;
+  const msg        = document.getElementById("aMsg");
+  const totalMarks = currentScoringType === "outof"
+    ? parseInt(document.getElementById("aTotalMarks").value) || null
+    : null;
+
+  if (!courseId) { showMsg(msg, "error", "⚠️ Select a course"); return; }
+  if (!title)    { showMsg(msg, "error", "⚠️ Title is required"); return; }
+  if (currentScoringType === "outof" && !totalMarks) {
+    showMsg(msg, "error", "⚠️ Total marks required"); return;
+  }
+  showMsg(msg, "success", "⏳ Creating assignment…");
+
+  fetch("/faculty/assignments/create", {
+    method: "POST", credentials: "include",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ course_id: courseId, title, description: desc, due_date: due, scoring_type: currentScoringType, total_marks: totalMarks })
+  })
+  .then(r => r.json())
+  .then(d => {
+    if (d.success) {
+      showMsg(msg, "success", "✅ Assignment created!");
+      clearFields(["aTitle","aDesc","aTotalMarks"]);
+      document.getElementById("aCourseSel").value = "";
+      document.getElementById("aDue").value = "";
+      setScoringType("percentage");
+      loadAssignments();
+    } else {
+      showMsg(msg, "error", "❌ " + (d.message || "Failed"));
+    }
+  })
+  .catch(() => showMsg(msg, "error", "❌ Network error"));
+}
+
+function loadAssignments() {
+  const el = document.getElementById("assignmentList");
+  if (el) el.innerHTML = `<div class="empty"><div class="empty-icon">⏳</div>Loading…</div>`;
+  fetch("/faculty/assignments/my", { credentials: "include" })
+    .then(r => r.json())
+    .then(data => {
+      allAssignments = Array.isArray(data) ? data : [];
+      filterAssignments();
+    })
+    .catch(() => {
+      if (el) el.innerHTML = `<div class="empty"><div class="empty-icon">⚠️</div>Failed to load.</div>`;
+    });
+}
+
+function filterAssignments() {
+  const courseId = document.getElementById("aFilterCourse")?.value || "";
+  const filtered = courseId
+    ? allAssignments.filter(a => String(a.course_id) === courseId)
+    : allAssignments;
+  renderAssignments(filtered);
+}
+
+function renderAssignments(list) {
+  const el = document.getElementById("assignmentList");
+  if (!list.length) {
+    el.innerHTML = `<div class="empty"><div class="empty-icon">📝</div>No assignments yet.</div>`;
+    return;
+  }
+  el.innerHTML = list.map(a => {
+    const dueChip = a.due_date ? renderDueChip(a.due_date) : "";
+    const scoreLabel = a.scoring_type === "outof" ? `Out of ${a.total_marks}` : "Percentage (%)";
+    return `
+      <div class="assign-item" id="assign-${a.id}">
+        <div class="assign-header" onclick="toggleSubmissions(${a.id})">
+          <div class="assign-icon">📝</div>
+          <div class="assign-meta">
+            <div class="assign-title">${esc(a.title)}</div>
+            <div class="assign-sub">
+              <span>${esc(a.course_name || "—")}</span>
+              <span>·</span>
+              <span>${scoreLabel}</span>
+              ${dueChip}
+              <span class="badge badge-dark">${a.submission_count || 0} submissions</span>
+            </div>
+          </div>
+          <div class="assign-actions">
+            <button class="del-btn" onclick="event.stopPropagation();deleteAssignment(${a.id}, '${esc(a.title)}')">Delete</button>
+            <span class="assign-chevron" id="chev-${a.id}">▼</span>
+          </div>
+        </div>
+        <div class="submissions-panel" id="subpanel-${a.id}">
+          <div style="padding:14px 16px;" id="subinner-${a.id}">
+            <div class="empty" style="padding:16px;">Loading…</div>
+          </div>
+        </div>
+      </div>`;
+  }).join("");
+}
+
+function renderDueChip(dateStr) {
+  const due = new Date(dateStr), now = new Date(), diff = due - now;
+  let cls = "future", label = "Due " + due.toLocaleDateString("en-IN");
+  if (diff < 0)                  { cls = "overdue";  label = "Overdue"; }
+  else if (diff < 48*3600*1000)  { cls = "upcoming"; label = "Due soon"; }
+  return `<span class="due-chip ${cls}">${label}</span>`;
+}
+
+function toggleSubmissions(assignId) {
+  const panel = document.getElementById("subpanel-" + assignId);
+  const chev  = document.getElementById("chev-" + assignId);
+  const isOpen = panel.classList.contains("open");
+  document.querySelectorAll(".submissions-panel.open").forEach(p => p.classList.remove("open"));
+  document.querySelectorAll(".assign-chevron.open").forEach(c => c.classList.remove("open"));
+  if (!isOpen) { panel.classList.add("open"); chev.classList.add("open"); loadSubmissions(assignId); }
+}
+
+function loadSubmissions(assignId) {
+  const inner  = document.getElementById("subinner-" + assignId);
+  const assign = allAssignments.find(a => a.id === assignId);
+  inner.innerHTML = `<div class="empty" style="padding:16px;">⏳ Loading submissions…</div>`;
+  fetch(`/faculty/assignments/${assignId}/submissions`, { credentials: "include" })
+    .then(r => r.json())
+    .then(data => {
+      if (!Array.isArray(data) || !data.length) {
+        inner.innerHTML = `<div class="empty" style="padding:16px;">No submissions yet.</div>`;
+        return;
+      }
+      inner.innerHTML = data.map(sub => renderSubmissionItem(sub, assign)).join("");
+    })
+    .catch(() => {
+      inner.innerHTML = `<div class="empty" style="padding:16px;">⚠️ Failed to load submissions.</div>`;
+    });
+}
+
+function renderSubmissionItem(sub, assign) {
+  const isGraded = sub.grade !== null && sub.grade !== undefined;
+  const gradeDisplay = isGraded
+    ? (assign?.scoring_type === "outof" ? `${sub.grade} / ${assign.total_marks}` : `${sub.grade}%`)
+    : "Pending";
+  return `
+    <div class="sub-item">
+      <div class="s-avatar" style="width:34px;height:34px;font-size:12px;">${(sub.student_name || "?")[0].toUpperCase()}</div>
+      <div class="sub-info">
+        <div class="sub-name">${esc(sub.student_name || "Unknown")}</div>
+        <div class="sub-detail">
+          PRN: ${esc(sub.prn || "—")}
+          ${sub.submitted_at ? " · " + new Date(sub.submitted_at).toLocaleString("en-IN") : ""}
+        </div>
+      </div>
+      <div style="display:flex;align-items:center;gap:8px;flex-shrink:0;">
+        <span class="grade-display ${isGraded ? "graded" : "pending"}">${gradeDisplay}</span>
+        <button class="grade-save-btn" onclick="openGradeModal(${sub.id}, ${assign?.id}, ${sub.student_id}, '${esc(sub.student_name)}', '${esc(assign?.title)}', '${assign?.scoring_type}', ${assign?.total_marks || "null"})">
+          ${isGraded ? "Edit" : "Grade"}
+        </button>
+      </div>
+    </div>`;
+}
+
+function deleteAssignment(id, title) {
+  if (!confirm(`Delete assignment "${title}"? All submissions will be removed.`)) return;
+  fetch("/faculty/assignments/delete", {
+    method: "POST", credentials: "include",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ assignment_id: id })
+  })
+  .then(r => r.json())
+  .then(d => { if (d.success) loadAssignments(); else alert(d.message || "Failed"); })
+  .catch(() => alert("Network error"));
+}
+
+/* ─────────────────────────────────────────
+   GRADE MODAL
+───────────────────────────────────────── */
+function openGradeModal(submissionId, assignId, studentId, studentName, assignTitle, scoringType, totalMarks) {
+  gradeTarget = { submissionId, assignId, studentId, scoringType, totalMarks };
+  document.getElementById("gradeStudentName").innerText = studentName;
+  document.getElementById("gradeAssignTitle").innerText = assignTitle;
+  document.getElementById("gradeScoreInput").value = "";
+  document.getElementById("gradeFeedback").value = "";
+  document.getElementById("gradeMsg").innerText = "";
+  if (scoringType === "outof") {
+    document.getElementById("gradeScoreLabel").innerText = `Score (out of ${totalMarks}) *`;
+    document.getElementById("gradeDenomDisplay").innerText = `/ ${totalMarks}`;
+    document.getElementById("gradeScoreInput").max = totalMarks;
+  } else {
+    document.getElementById("gradeScoreLabel").innerText = "Score (%) *";
+    document.getElementById("gradeDenomDisplay").innerText = "/ 100%";
+    document.getElementById("gradeScoreInput").max = 100;
+  }
+  document.getElementById("gradeModal").classList.add("open");
+}
+function closeGradeModal() {
+  document.getElementById("gradeModal").classList.remove("open");
+}
+function submitGrade() {
+  const score    = document.getElementById("gradeScoreInput").value;
+  const feedback = document.getElementById("gradeFeedback").value.trim();
+  const msg      = document.getElementById("gradeMsg");
+  if (score === "") { showMsg(msg, "error", "⚠️ Enter a score"); return; }
+  const numScore = parseFloat(score);
+  if (isNaN(numScore) || numScore < 0) { showMsg(msg, "error", "⚠️ Invalid score"); return; }
+  if (gradeTarget.scoringType === "outof" && numScore > gradeTarget.totalMarks) {
+    showMsg(msg, "error", `⚠️ Score cannot exceed ${gradeTarget.totalMarks}`); return;
+  }
+  if (gradeTarget.scoringType === "percentage" && numScore > 100) {
+    showMsg(msg, "error", "⚠️ Percentage cannot exceed 100"); return;
+  }
+  showMsg(msg, "success", "⏳ Saving…");
+  fetch("/faculty/assignments/grade", {
+    method: "POST", credentials: "include",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ submission_id: gradeTarget.submissionId, student_id: gradeTarget.studentId, assignment_id: gradeTarget.assignId, grade: numScore, feedback })
+  })
+  .then(r => r.json())
+  .then(d => {
+    if (d.success) {
+      showMsg(msg, "success", "✅ Grade saved!");
+      setTimeout(() => { closeGradeModal(); loadSubmissions(gradeTarget.assignId); loadAssignments(); }, 800);
+    } else {
+      showMsg(msg, "error", "❌ " + (d.message || "Failed"));
+    }
+  })
+  .catch(() => showMsg(msg, "error", "❌ Network error"));
+}
+
+/* ─────────────────────────────────────────
+   RESOURCES
+───────────────────────────────────────── */
+function uploadResource() {
+  const title    = (document.getElementById("resTitle").value   || "").trim();
+  const subject  = (document.getElementById("resSubject").value || "").trim();
+  const semester = document.getElementById("resSemester").value || "";
+  const type     = document.getElementById("resType").value     || "Notes";
+  const fileEl   = document.getElementById("resFile");
+  const msg      = document.getElementById("resMsg");
+  if (!title)                  { showMsg(msg, "error", "⚠️ Title is required");       return; }
+  if (!fileEl?.files?.length)  { showMsg(msg, "error", "⚠️ Please select a file");   return; }
+  const formData = new FormData();
+  formData.append("title", title); formData.append("subject", subject);
+  formData.append("semester", semester); formData.append("type", type);
+  formData.append("file", fileEl.files[0]);
+  const progressWrap = document.getElementById("uploadProgress");
+  const progressBar  = document.getElementById("uploadBar");
+  if (progressWrap) progressWrap.style.display = "block";
+  showMsg(msg, "success", "⏳ Uploading…");
+  let prog = 0;
+  const interval = setInterval(() => {
+    prog += 10;
+    if (prog <= 80 && progressBar) progressBar.style.width = prog + "%";
+    if (prog >= 80) clearInterval(interval);
+  }, 150);
+  fetch("/resources/upload", { method: "POST", credentials: "include", body: formData })
+    .then(r => r.json())
+    .then(d => {
+      clearInterval(interval);
+      if (progressBar) progressBar.style.width = "100%";
+      setTimeout(() => { if (progressWrap) progressWrap.style.display = "none"; if (progressBar) progressBar.style.width = "0%"; }, 800);
+      if (d.success) {
+        showMsg(msg, "success", "✅ Resource uploaded!");
+        clearFields(["resTitle","resSubject"]);
+        document.getElementById("resSemester").value = ""; document.getElementById("resType").value = "Notes";
+        if (fileEl) fileEl.value = "";
+        loadMyResources();
+      } else { showMsg(msg, "error", "❌ " + (d.message || "Failed")); }
+    })
+    .catch(() => { clearInterval(interval); if (progressWrap) progressWrap.style.display = "none"; showMsg(msg, "error", "❌ Network error"); });
+}
+
+function loadMyResources() {
+  const el = document.getElementById("resourcesList");
+  if (!el) return;
+  el.innerHTML = `<div class="empty"><div class="empty-icon">⏳</div>Loading…</div>`;
+  fetch("/faculty/resources/my", { credentials: "include" })
+    .then(r => r.json())
+    .then(resources => {
+      if (!resources.length) { el.innerHTML = `<div class="empty"><div class="empty-icon">📂</div>No resources uploaded yet.</div>`; return; }
+      const icons = { Notes:"📄", PPT:"📊", PDF:"📕", Assignment:"📝" };
+      el.innerHTML = resources.map(r => `
+        <div style="display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:10px;border:1px solid var(--border);background:var(--bg);margin-bottom:8px;">
+          <div style="font-size:22px;flex-shrink:0;">${icons[r.type] || "📄"}</div>
+          <div style="flex:1;min-width:0;">
+            <div style="font-weight:600;font-size:13px;">${esc(r.title)}</div>
+            <div style="font-size:11px;color:var(--muted);margin-top:3px;">${r.subject ? esc(r.subject) + " · " : ""}${r.semester ? "Sem " + r.semester + " · " : ""}${r.type || "Notes"} · ⬇ ${r.downloads || 0} downloads</div>
+          </div>
+          <div style="display:flex;gap:6px;flex-shrink:0;">
+            <a href="/resources/download/${r.id}" style="padding:6px 12px;border-radius:8px;border:1px solid var(--border);background:white;font-size:12px;font-weight:600;text-decoration:none;color:var(--ink);">⬇</a>
+            <button onclick="deleteResource(${r.id}, this)" style="padding:6px 12px;border-radius:8px;border:1px solid #fecaca;background:#fee2e2;color:#dc2626;font-size:12px;font-weight:600;cursor:pointer;">🗑</button>
+          </div>
+        </div>`).join("");
+    })
+    .catch(() => { el.innerHTML = `<div class="empty"><div class="empty-icon">⚠️</div>Failed to load resources.</div>`; });
+}
+
+function deleteResource(id, btn) {
+  if (!confirm("Delete this resource?")) return;
+  btn.disabled = true;
+  fetch("/faculty/resources/delete", {
+    method: "POST", credentials: "include",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ resource_id: id })
+  })
+  .then(r => r.json())
+  .then(d => { if (d.success) loadMyResources(); else { alert("❌ " + (d.message || "Failed")); btn.disabled = false; } })
+  .catch(() => { alert("❌ Network error"); btn.disabled = false; });
+}
+
+/* ─────────────────────────────────────────
+   CLOSE MODALS ON BACKDROP CLICK
+───────────────────────────────────────── */
+document.addEventListener("click", e => {
+  if (e.target.id === "enrollModal")  closeEnrollModal();
+  if (e.target.id === "gradeModal")   closeGradeModal();
+  if (e.target.id === "markAttModal") closeMarkAttModal();
+});
+
+/* ─────────────────────────────────────────
+   UTILITIES
+───────────────────────────────────────── */
+function showMsg(el, type, text) {
+  if (!el) return;
+  el.className = "msg " + type;
+  el.innerText = text;
+}
+function clearFields(ids) {
+  ids.forEach(id => { const el = document.getElementById(id); if (el) el.value = ""; });
+}
+function esc(str) {
+  if (!str) return "";
+  return String(str).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&#039;");
+}
+</script>
 </body>
 </html>

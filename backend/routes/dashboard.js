@@ -4,7 +4,8 @@ const express = require("express");
 const router  = express.Router();
 const db      = require("../db");
 const path    = require("path");
-const auth    = require("../middleware/authMiddleware");
+const authMiddleware = require("../middleware/authMiddleware");
+
 
 function studentOnly(req, res, next) {
   if (req.session?.user?.role !== "student") {
@@ -15,7 +16,7 @@ function studentOnly(req, res, next) {
   next();
 }
 
-router.use(auth, studentOnly);
+router.use(authMiddleware , studentOnly);
 
 router.get("/", (req, res) =>
   res.sendFile(path.join(__dirname, "../public/dashboards/student/dashboard.html"))
@@ -113,38 +114,53 @@ router.put("/profile",         doProfileUpdate);
 router.get("/academic/attendance", async (req, res) => {
   const uid = req.session.user.id;
   try {
-    // Try new session-based attendance first
-    let percentage = 0;
+    let present = 0, absent = 0, total = 0, percentage = 0;
+
     try {
       const [[r]] = await db.promise().query(
         `SELECT 
            COUNT(s.id) AS total_sessions,
-           SUM(CASE WHEN ar.status IN ('present','late') THEN 1 ELSE 0 END) AS attended
+           SUM(CASE WHEN ar.status IN ('present','late') THEN 1 ELSE 0 END) AS attended,
+           SUM(CASE WHEN ar.status = 'absent' OR ar.status IS NULL THEN 1 ELSE 0 END) AS absent_count
          FROM course_enrollments ce
-         JOIN attendance_sessions s ON s.course_id = ce.course_id AND s.batch_id = ce.batch_id
-         LEFT JOIN attendance_records ar ON ar.session_id = s.id AND ar.student_id = ?
+         JOIN attendance_sessions s 
+           ON s.course_id = ce.course_id 
+           AND (ce.batch_id IS NULL OR s.batch_id = ce.batch_id)
+         LEFT JOIN attendance_records ar 
+           ON ar.session_id = s.id AND ar.student_id = ?
          WHERE ce.student_id = ?`,
         [uid, uid]
       );
-      if (r.total_sessions > 0) {
-        percentage = Math.round((r.attended / r.total_sessions) * 100);
+      if (r && r.total_sessions > 0) {
+        total      = r.total_sessions;
+        present    = r.attended || 0;
+        absent     = r.absent_count || 0;
+        percentage = Math.round((present / total) * 100);
       }
     } catch(_) {}
 
     // Fallback to legacy attendance table
-    if (percentage === 0) {
+    if (total === 0) {
       try {
         const [[r]] = await db.promise().query(
-          "SELECT COALESCE(ROUND(SUM(attended)*100.0/NULLIF(SUM(total),0),2),0) AS percentage FROM attendance WHERE user_id=? AND total > 0",
+          `SELECT 
+             COALESCE(SUM(attended), 0) AS present,
+             COALESCE(SUM(total) - SUM(attended), 0) AS absent,
+             COALESCE(SUM(total), 0) AS total,
+             COALESCE(ROUND(SUM(attended)*100.0/NULLIF(SUM(total),0), 2), 0) AS percentage
+           FROM attendance WHERE user_id = ? AND total > 0`,
           [uid]
         );
+        present    = parseInt(r.present)    || 0;
+        absent     = parseInt(r.absent)     || 0;
+        total      = parseInt(r.total)      || 0;
         percentage = parseFloat(r.percentage) || 0;
       } catch(_) {}
     }
 
-    res.json({ attendance: percentage });
-  } catch (err) { 
-    res.status(500).json({ attendance: 0 }); 
+    res.json({ attendance: percentage, present, absent, total });
+  } catch (err) {
+    res.status(500).json({ attendance: 0, present: 0, absent: 0, total: 0 });
   }
 });
 
@@ -218,6 +234,14 @@ router.get("/academic/performance", async (req, res) => {
   } catch (err) { 
     res.status(500).json({ performance: "N/A", gpa: "0.00" }); 
   }
+});
+
+
+// Add inside routes/dashboard.js
+router.get('/me', authMiddleware, (req, res) => {
+  const user = req.session.user;
+  if (!user) return res.status(401).json({ error: 'Not authenticated' });
+  return res.json({ user });
 });
 
 module.exports = router;

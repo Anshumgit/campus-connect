@@ -1,217 +1,401 @@
 "use strict";
 
 const express = require("express");
-const router  = express.Router();
-const db      = require("../db");
-const path    = require("path");
-const auth    = require("../middleware/authMiddleware");
-const alumniMiddleware = require("../middleware/alumniMiddleware");
+const router = express.Router();
+const db = require("../db");
+const path = require("path");
+const authMiddleware = require("../middleware/authMiddleware");
 
-router.use(auth);
+// Middleware: Alumni only
+function alumniOnly(req, res, next) {
+  if (req.session?.user?.role !== "alumni") {
+    if (req.headers.accept?.includes("application/json"))
+      return res.status(403).json({ error: "Alumni access only" });
+    return res.redirect("/login.html");
+  }
+  next();
+}
 
-/* ── HTML PAGES ── */
-router.get("/dashboard", alumniMiddleware, (req, res) =>
-  res.sendFile(path.join(__dirname, "../public/dashboards/alumni/alumni-dashboard.html")));
-
-router.get("/profile-page", alumniMiddleware, (req, res) =>
-  res.sendFile(path.join(__dirname, "../public/dashboards/alumni/alumni-profile.html")));
-
-/* ── PROFILE ── */
-router.get("/profile", alumniMiddleware, async (req, res) => {
+// PUBLIC — all roles can see alumni posts (add ABOVE the alumniOnly middleware)
+router.get("/public/posts", authMiddleware, async (req, res) => {
   try {
-    const [rows] = await db.promise().query(
-      "SELECT * FROM alumni_profiles WHERE user_id=?", [req.session.user.id]
+    const [posts] = await db.promise().query(
+      `SELECT ap.id, ap.title, ap.description, ap.link, ap.image, ap.created_at,
+              u.username AS alumni_name
+       FROM alumni_posts ap
+       JOIN users u ON u.id = ap.alumni_id
+       ORDER BY ap.created_at DESC
+       LIMIT 20`
     );
-    res.json(rows[0] || {});
-  } catch (e) { res.json({}); }
-});
-
-router.post("/profile/update", alumniMiddleware, async (req, res) => {
-  const { full_name, graduation_year, degree, company, job_title, work_location, linkedin } = req.body;
-  try {
-    await db.promise().query(
-      `INSERT INTO alumni_profiles
-         (user_id, full_name, graduation_year, degree, company, job_title, work_location, linkedin)
-       VALUES (?,?,?,?,?,?,?,?)
-       ON DUPLICATE KEY UPDATE
-         full_name=VALUES(full_name), graduation_year=VALUES(graduation_year),
-         degree=VALUES(degree), company=VALUES(company), job_title=VALUES(job_title),
-         work_location=VALUES(work_location), linkedin=VALUES(linkedin)`,
-      [req.session.user.id, full_name, graduation_year||null, degree, company, job_title, work_location, linkedin]
-    );
-    res.json({ success: true });
-  } catch (e) { console.error(e); res.json({ success: false }); }
-});
-
-/* ── SEARCH STUDENTS ── */
-// GET /alumni/students/search?q=<query>
-router.get("/students/search", alumniMiddleware, async (req, res) => {
-  try {
-    const q = (req.query.q || "").trim();
-    if (!q) return res.json({ students: [] });
-
-    const like = `%${q}%`;
-
-    // FIXED: use db.promise().query() — column is `username` not `name`
-    const [rows] = await db.promise().query(
-      `SELECT id, username AS name, email, prn, class_name, division, current_year
-       FROM users
-       WHERE role = 'student'
-         AND status = 'active'
-         AND (
-           username     LIKE ? OR
-           email        LIKE ? OR
-           prn          LIKE ? OR
-           class_name   LIKE ? OR
-           current_year LIKE ?
-         )
-       ORDER BY username ASC
-       LIMIT 30`,
-      [like, like, like, like, like]
-    );
-
-    return res.json({ students: rows });
+    return res.json(posts);
   } catch (err) {
-    console.error("[Search students]", err);
-    return res.status(500).json({ students: [], error: err.message });
+    console.error("Public posts error:", err.message);
+    return res.json([]);
   }
 });
 
-/* ── DASHBOARD DATA ── */
-router.get("/data", alumniMiddleware, async (req, res) => {
-  const uid = req.session.user.id;
+router.use(authMiddleware, alumniOnly);
+
+// ═══════════════════════════════════════════════════════════════
+// SERVE ALUMNI DASHBOARD HTML
+// ═══════════════════════════════════════════════════════════════
+router.get("/", (req, res) =>
+  res.sendFile(path.join(__dirname, "../public/dashboards/alumni/alumni-dashboard.html"))
+);
+
+// ═══════════════════════════════════════════════════════════════
+// GET ALUMNI PROFILE DATA
+// ═══════════════════════════════════════════════════════════════
+router.get("/data", async (req, res) => {
+  const userId = req.session.user.id;
+
+  try {
+    // Get alumni profile
+    const [[profile]] = await db.promise().query(
+      `SELECT 
+        ap.id, ap.full_name, ap.graduation_year, ap.degree, 
+        ap.company, ap.job_title, ap.work_location, ap.linkedin, ap.profile_photo,
+        u.email
+      FROM alumni_profiles ap
+      LEFT JOIN users u ON u.id = ap.user_id
+      WHERE ap.user_id = ?
+      ORDER BY ap.updated_at DESC
+      LIMIT 1`,
+      [userId]
+    );
+
+    if (!profile) {
+      return res.json({
+        user: req.session.user.username || "Alumni",
+        email: "",
+        fullName: "",
+        graduationYear: null,
+        degree: "",
+        company: "",
+        jobTitle: "",
+        workLocation: "",
+        linkedin: "",
+        profilePhoto: null,
+        postCount: 0,
+        studentCount: 0,
+        postsData: []
+      });
+    }
+
+    // Get post count
+    const [[postCountResult]] = await db.promise().query(
+      "SELECT COUNT(*) as count FROM alumni_posts WHERE alumni_id = ?",
+      [userId]
+    );
+
+    // Get alumni posts
+    const [posts] = await db.promise().query(
+      `SELECT id, title, description, link, created_at FROM alumni_posts 
+       WHERE alumni_id = ? ORDER BY created_at DESC`,
+      [userId]
+    );
+
+    // Get total registered students count (from users table with student role)
+    const [[studentCountResult]] = await db.promise().query(
+      "SELECT COUNT(*) as count FROM users WHERE role = 'student'"
+    );
+
+    return res.json({
+      user: req.session.user.username || profile.full_name || "Alumni",
+      email: profile.email || "",
+      fullName: profile.full_name || "",
+      graduationYear: profile.graduation_year,
+      degree: profile.degree || "",
+      company: profile.company || "",
+      jobTitle: profile.job_title || "",
+      workLocation: profile.work_location || "",
+      linkedin: profile.linkedin || "",
+      profilePhoto: profile.profile_photo || null,
+      postCount: postCountResult.count,
+      studentCount: studentCountResult.count,
+      postsData: posts
+    });
+  } catch (err) {
+    console.error("Alumni data error:", err.message);
+    return res.status(500).json({ error: "Failed to fetch alumni data" });
+  }
+});
+
+// ═══════════════════════════════════════════════════════════════
+// GET ALUMNI PROFILE (for editing)
+// ═══════════════════════════════════════════════════════════════
+router.get("/profile", async (req, res) => {
+  const userId = req.session.user.id;
+
   try {
     const [[profile]] = await db.promise().query(
-      "SELECT username FROM users WHERE id=?", [uid]
+      `SELECT * FROM alumni_profiles WHERE user_id = ?
+       ORDER BY updated_at DESC LIMIT 1`,
+      [userId]
     );
 
-    const [[ec]] = await db.promise().query(
-      "SELECT COUNT(*) c FROM events WHERE event_date >= CURDATE()"
-    );
+    if (!profile) {
+      return res.json({
+        id: null,
+        fullName: "",
+        graduationYear: null,
+        degree: "",
+        company: "",
+        jobTitle: "",
+        workLocation: "",
+        linkedin: "",
+        bio: "",
+        branch: "",
+        openToMentorship: false
+      });
+    }
 
-    const [[nc]] = await db.promise().query(
-      "SELECT COUNT(*) c FROM notices"
-    );
-
-    // count this alumni's posted jobs
-    const [[jc]] = await db.promise().query(
-      "SELECT COUNT(*) c FROM alumni_jobs WHERE alumni_id=?", [uid]
-    );
-
-    const [events] = await db.promise().query(
-      "SELECT title, event_date FROM events WHERE event_date >= CURDATE() ORDER BY event_date ASC LIMIT 5"
-    );
-
-    const [notices] = await db.promise().query(
-      "SELECT title FROM notices ORDER BY created_at DESC LIMIT 5"
-    );
-
-    res.json({
-      name:           profile?.username,
-      upcomingEvents: ec.c,
-      notices:        nc.c,
-      jobsPosted:     jc.c,
-      events,
-      noticeList:     notices
+    return res.json({
+      id: profile.id,
+      fullName: profile.full_name || "",
+      graduationYear: profile.graduation_year,
+      degree: profile.degree || "",
+      company: profile.company || "",
+      jobTitle: profile.job_title || "",
+      workLocation: profile.work_location || "",
+      linkedin: profile.linkedin || "",
+      bio: profile.bio || "",
+      branch: profile.branch || "",
+      openToMentorship: profile.open_to_mentorship || false
     });
-  } catch (e) { console.error(e); res.json({}); }
-});
-
-/* ── JOB POSTING ── */
-// FIXED: removed duplicate route, kept only this one with alumniMiddleware
-// Accepts JSON body: { company_name, job_title, job_description, application_link }
-router.post("/job/post", alumniMiddleware, async (req, res) => {
-  const { company_name, job_title, job_description, location, salary_range, requirements, application_link } = req.body;
-  const uid = req.session.user.id;
-
-  if (!company_name || !job_title)
-    return res.json({ success: false, message: "Company and job title required" });
-
-  try {
-    await db.promise().query(
-      `INSERT INTO alumni_jobs
-         (alumni_id, company_name, job_title, job_description, location, salary_range, requirements, application_link, status)
-       VALUES (?,?,?,?,?,?,?,?,'approved')`,
-      [uid, company_name, job_title, job_description||"", location||"", salary_range||"", requirements||"", application_link||""]
-    );
-    res.json({ success: true });
-  } catch (e) { console.error(e); res.json({ success: false, message: e.message }); }
-});
-
-router.get("/jobs/my", alumniMiddleware, async (req, res) => {
-  const uid = req.session.user.id;
-  try {
-    const [jobs] = await db.promise().query(
-      `SELECT j.*, COUNT(a.id) AS application_count
-       FROM alumni_jobs j
-       LEFT JOIN job_applications a ON j.id = a.job_id
-       WHERE j.alumni_id = ?
-       GROUP BY j.id
-       ORDER BY j.created_at DESC`,
-      [uid]
-    );
-    res.json(jobs);
-  } catch (e) { console.error(e); res.json([]); }
-});
-
-router.get("/jobs/all", auth, async (req, res) => {
-  try {
-    const [jobs] = await db.promise().query(
-      `SELECT j.*, u.username AS alumni_name
-       FROM alumni_jobs j
-       JOIN users u ON j.alumni_id = u.id
-       WHERE j.status = 'approved'
-       ORDER BY j.created_at DESC`
-    );
-    res.json(jobs);
-  } catch (e) { console.error(e); res.json([]); }
-});
-
-router.post("/job/apply", auth, async (req, res) => {
-  const { job_id, cover_letter } = req.body;
-  if (!job_id) return res.json({ success: false, message: "Job ID required" });
-  try {
-    await db.promise().query(
-      "INSERT INTO job_applications (student_id, job_id, cover_letter, status) VALUES (?,?,?,'applied')",
-      [req.session.user.id, job_id, cover_letter]
-    );
-    res.json({ success: true });
-  } catch (e) {
-    if (e.code === "ER_DUP_ENTRY") return res.json({ success: false, message: "Already applied" });
-    console.error(e); res.json({ success: false });
+  } catch (err) {
+    console.error("Get profile error:", err.message);
+    return res.status(500).json({ error: "Failed to fetch profile" });
   }
 });
 
-router.get("/job/applications/:job_id", alumniMiddleware, async (req, res) => {
-  try {
-    const [applications] = await db.promise().query(
-      `SELECT a.*, u.username, u.email, u.prn, u.class_name
-       FROM job_applications a
-       JOIN users u ON a.student_id = u.id
-       WHERE a.job_id = ?
-       ORDER BY a.applied_at DESC`,
-      [req.params.job_id]
-    );
-    res.json(applications);
-  } catch (e) { console.error(e); res.json([]); }
-});
+// ═══════════════════════════════════════════════════════════════
+// UPDATE ALUMNI PROFILE
+// ═══════════════════════════════════════════════════════════════
+router.post("/profile/update", async (req, res) => {
+  const userId = req.session.user.id;
+  const {
+    fullName,
+    graduationYear,
+    degree,
+    company,
+    jobTitle,
+    workLocation,
+    linkedin,
+    bio,
+    branch,
+    openToMentorship
+  } = req.body;
 
-/* ── SEND NOTIFICATION TO STUDENTS ── */
-router.post("/notify", alumniMiddleware, async (req, res) => {
-  const { message, target_role } = req.body;
-  if (!message) return res.json({ success: false });
+  if (!fullName || fullName.trim().length < 2) {
+    return res.json({
+      success: false,
+      message: "Full name must be at least 2 characters"
+    });
+  }
+
   try {
-    const [users] = await db.promise().query(
-      "SELECT id FROM users WHERE role=?", [target_role || "student"]
+    // Check if profile exists
+    const [[existingProfile]] = await db.promise().query(
+      "SELECT id FROM alumni_profiles WHERE user_id = ?",
+      [userId]
     );
-    const inserts = users.map(u => [u.id, message]);
-    if (inserts.length) {
+
+    if (existingProfile) {
+      // Update existing profile
       await db.promise().query(
-        "INSERT INTO notifications (user_id, message) VALUES ?", [inserts]
+        `UPDATE alumni_profiles SET 
+          full_name = ?, graduation_year = ?, degree = ?, company = ?,
+          job_title = ?, work_location = ?, linkedin = ?, bio = ?, 
+          branch = ?, open_to_mentorship = ?, updated_at = NOW()
+         WHERE user_id = ?`,
+        [
+          fullName.trim(),
+          graduationYear || null,
+          (degree || "").trim(),
+          (company || "").trim(),
+          (jobTitle || "").trim(),
+          (workLocation || "").trim(),
+          (linkedin || "").trim(),
+          (bio || "").trim(),
+          (branch || "").trim(),
+          openToMentorship ? 1 : 0,
+          userId
+        ]
+      );
+    } else {
+      // Create new profile
+      await db.promise().query(
+        `INSERT INTO alumni_profiles 
+          (user_id, full_name, graduation_year, degree, company, 
+           job_title, work_location, linkedin, bio, branch, open_to_mentorship)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+        [
+  userId,
+  fullName.trim(),
+  graduationYear || null,
+  (degree || "").trim(),
+  (company || "").trim(),
+  (jobTitle || "").trim(),
+  (workLocation || "").trim(),
+  (linkedin || "").trim(),
+  (bio || "").trim(),
+  (branch || "").trim(),
+  openToMentorship ? 1 : 0
+]
       );
     }
-    res.json({ success: true, sent: inserts.length });
-  } catch (e) { res.json({ success: false }); }
+
+    // Log activity
+    await db.promise().query(
+      "INSERT INTO activity_log (user_id, activity) VALUES (?, 'Updated alumni profile')",
+      [userId]
+    );
+
+    return res.json({
+      success: true,
+      message: "Profile updated successfully"
+    });
+  } catch (err) {
+    console.error("Profile update error:", err.message);
+    return res.status(500).json({
+      success: false,
+      message: "Failed to update profile: " + err.message
+    });
+  }
+});
+
+// ═══════════════════════════════════════════════════════════════
+// CREATE ALUMNI POST
+// ═══════════════════════════════════════════════════════════════
+router.post("/posts/create", async (req, res) => {
+  const userId = req.session.user.id;
+  const { title, description, link, image } = req.body;
+
+  if (!title || title.trim().length < 3) {
+    return res.json({
+      success: false,
+      message: "Title must be at least 3 characters"
+    });
+  }
+
+  try {
+    await db.promise().query(
+      `INSERT INTO alumni_posts (alumni_id, title, description, link, image)
+       VALUES (?, ?, ?, ?, ?)`,
+      [userId, title.trim(), (description || "").trim(), link || null, image || null]
+    );
+
+    // Log activity
+    await db.promise().query(
+      "INSERT INTO activity_log (user_id, activity) VALUES (?, 'Created alumni post')",
+      [userId]
+    );
+
+    return res.json({
+      success: true,
+      message: "Post created successfully"
+    });
+  } catch (err) {
+    console.error("Create post error:", err.message);
+    return res.status(500).json({
+      success: false,
+      message: "Failed to create post: " + err.message
+    });
+  }
+});
+
+// ═══════════════════════════════════════════════════════════════
+// GET ALUMNI POSTS
+// ═══════════════════════════════════════════════════════════════
+router.get("/posts", async (req, res) => {
+  const userId = req.session.user.id;
+
+  try {
+    const [posts] = await db.promise().query(
+      `SELECT id, title, description, link, image, created_at 
+       FROM alumni_posts WHERE alumni_id = ? 
+       ORDER BY created_at DESC`,
+      [userId]
+    );
+
+    return res.json(posts);
+  } catch (err) {
+    console.error("Get posts error:", err.message);
+    return res.status(500).json([]);
+  }
+});
+
+// ═══════════════════════════════════════════════════════════════
+// DELETE ALUMNI POST
+// ═══════════════════════════════════════════════════════════════
+router.delete("/posts/:id", async (req, res) => {
+  const userId = req.session.user.id;
+  const postId = req.params.id;
+
+  try {
+    const [[post]] = await db.promise().query(
+      "SELECT alumni_id FROM alumni_posts WHERE id = ?",
+      [postId]
+    );
+
+    if (!post || post.alumni_id !== userId) {
+      return res.status(403).json({
+        success: false,
+        message: "Unauthorized to delete this post"
+      });
+    }
+
+    await db.promise().query("DELETE FROM alumni_posts WHERE id = ?", [postId]);
+
+    return res.json({
+      success: true,
+      message: "Post deleted successfully"
+    });
+  } catch (err) {
+    console.error("Delete post error:", err.message);
+    return res.status(500).json({
+      success: false,
+      message: "Failed to delete post: " + err.message
+    });
+  }
+});
+
+// ═══════════════════════════════════════════════════════════════
+// GET ALL STUDENTS
+// ═══════════════════════════════════════════════════════════════
+router.get("/students", async (req, res) => {
+  const search = req.query.search || "";
+
+  try {
+    let query = `SELECT id, username, email, prn, class_name FROM users 
+                 WHERE role = 'student'`;
+    let params = [];
+
+    if (search) {
+      query += ` AND (username LIKE ? OR email LIKE ? OR prn LIKE ?)`;
+      const searchTerm = `%${search}%`;
+      params = [searchTerm, searchTerm, searchTerm];
+    }
+
+    query += ` ORDER BY username ASC LIMIT 50`;
+
+    const [students] = await db.promise().query(query, params);
+
+    return res.json(students);
+  } catch (err) {
+    console.error("Get students error:", err.message);
+    return res.status(500).json([]);
+  }
+});
+
+// ═══════════════════════════════════════════════════════════════
+// GET CURRENT USER
+// ═══════════════════════════════════════════════════════════════
+router.get("/me", (req, res) => {
+  const user = req.session.user;
+  if (!user) return res.status(401).json({ error: "Not authenticated" });
+  return res.json({ user });
 });
 
 module.exports = router;

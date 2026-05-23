@@ -4,19 +4,58 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Profile | Student Dashboard</title>
+  <link rel="stylesheet"href="/common/sidebar.css">
   <link rel="stylesheet" href="/css/style.css">
 </head>
 <body class="dashboard-body">
 <div class="layout">
 
   <aside class="sidebar">
-    <div class="logo-icon">S</div>
-    <a href="/dashboard">🏠 Dashboard</a>
-    <a href="/dashboards/student/profile.html">👤 Profile</a>
-    <a href="/dashboards/student/academics.html">📊 Academics</a>
-    <a href="/dashboards/student/notifications.html">🔔 Notifications</a>
-    <a href="/logout">🚪 Logout</a>
-  </aside>
+  <div class="brand">
+    <div class="brand-icon">CC</div>
+    <span class="brand-name">Campus Connect</span>
+  </div>
+
+  <nav class="nav">
+    <a href="/dashboard" class="nav-link">
+      <span class="nav-icon">🏠</span> Dashboard
+    </a>
+
+    <a href="/dashboards/student/profile.html" class="nav-link active">
+      <span class="nav-icon">👤</span> Profile
+    </a>
+
+    <a href="/common/events/events.html" class="nav-link">
+      <span class="nav-icon">🎉</span> Events
+    </a>
+
+    <a href="/common/resources/resources.html" class="nav-link">
+      <span class="nav-icon">📚</span> Resources
+    </a>
+
+    <a href="/dashboards/student/academics.html" class="nav-link">
+      <span class="nav-icon">📊</span> Academics
+    </a>
+
+    <a href="/dashboards/student/student-courses.html" class="nav-link">
+      <span class="nav-icon">🎓</span> My Courses
+    </a>
+
+    <a href="/dashboards/student/ai-advisor.html" class="nav-link">
+      <span class="nav-icon">🤖</span> AI Advisor
+    </a>
+
+    <a href="/club/student/my-club-page" class="nav-link">
+      <span class="nav-icon">🏆</span> My Club
+    </a>
+
+    <a href="/dashboards/student/notifications.html" class="nav-link">
+      <span class="nav-icon">🔔</span> Notifications
+    </a>
+  </nav>
+
+  <a href="/logout" class="logout-btn">🚪 Logout</a>
+</aside>
 
   <main class="dashboard" style="max-width:600px; margin:60px auto;">
     <section class="greeting">

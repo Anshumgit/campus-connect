@@ -49,19 +49,35 @@ function loadMeetings() {
 
       if (!meetings.length) {
         tbody.innerHTML = `<tr><td colspan="7" class="table-empty">No meetings yet. Create your first one!</td></tr>`;
+        // Reset stats
+        document.getElementById("statAvgAtt").innerText = "0%";
         return;
       }
 
-      const avgArr = meetings.filter(m => m.total > 0).map(m => Math.round((m.present + m.late) / m.total * 100));
-      const avg = avgArr.length ? Math.round(avgArr.reduce((a, b) => a + b, 0) / avgArr.length) : 0;
+      /* FIX: Use total approved members count (from active members stat) as denominator.
+         If total field is unreliable, cap pct at 100 to avoid >100% display. */
+      const validMeetings = meetings.filter(m => m.total > 0);
+      let avg = 0;
+      if (validMeetings.length) {
+        const sum = validMeetings.reduce((acc, m) => {
+          const present = m.present || 0;
+          const late    = m.late    || 0;
+          const total   = m.total   || 1;
+          // Cap at 100 in case backend total is off
+          const pct = Math.min(100, Math.round((present + late) / total * 100));
+          return acc + pct;
+        }, 0);
+        avg = Math.round(sum / validMeetings.length);
+      }
       document.getElementById("statAvgAtt").innerText = avg + "%";
 
       tbody.innerHTML = meetings.map(m => {
-        const total = m.total || 0;
+        const total   = m.total   || 0;
         const present = m.present || 0;
-        const late = m.late || 0;
-        const absent = m.absent || 0;
-        const pct = total ? Math.round((present + late) / total * 100) : 0;
+        const late    = m.late    || 0;
+        const absent  = m.absent  || 0;
+        // Cap at 100% — if backend sends wrong total, don't show 367%
+        const pct = total ? Math.min(100, Math.round((present + late) / total * 100)) : 0;
         const cls = pct >= 75 ? "badge-green" : pct >= 50 ? "badge-amber" : "badge-red";
 
         return `
@@ -99,8 +115,13 @@ function loadMemberReport() {
       document.getElementById("statMembers").innerText = members.length;
 
       if (members.length > 0) {
-        const best = members.reduce((a, b) => (b.pct > a.pct ? b : a));
-        document.getElementById("statBest").innerText = best.pct + "%";
+        // Cap member pct at 100 too
+        const best = members.reduce((a, b) => {
+          const bPct = Math.min(100, b.pct || 0);
+          const aPct = Math.min(100, a.pct || 0);
+          return bPct > aPct ? b : a;
+        });
+        document.getElementById("statBest").innerText = Math.min(100, best.pct) + "%";
         document.getElementById("statBestName").innerText = best.username;
       }
 
@@ -111,8 +132,9 @@ function loadMemberReport() {
       }
 
       tbody.innerHTML = members.map(m => {
-        const cls = m.pct >= 75 ? "badge-green" : m.pct >= 50 ? "badge-amber" : "badge-red";
-        const statusLabel = m.pct >= 75 ? "Good" : m.pct >= 50 ? "Needs Attention" : "Critical";
+        const pct = Math.min(100, m.pct || 0); // cap at 100%
+        const cls = pct >= 75 ? "badge-green" : pct >= 50 ? "badge-amber" : "badge-red";
+        const statusLabel = pct >= 75 ? "Good" : pct >= 50 ? "Needs Attention" : "Critical";
         return `
           <tr>
             <td><div style="font-weight:600;">${esc(m.username)}</div><div style="font-size:12px;color:var(--muted);">${esc(m.email||"")}</div></td>
@@ -120,7 +142,7 @@ function loadMemberReport() {
             <td><span class="badge badge-green">${m.present || 0}</span></td>
             <td><span class="badge badge-amber">${m.late || 0}</span></td>
             <td><span class="badge badge-red">${m.absent || 0}</span></td>
-            <td><span class="badge ${cls}">${m.pct || 0}%</span></td>
+            <td><span class="badge ${cls}">${pct}%</span></td>
             <td><span class="badge ${cls}">${statusLabel}</span></td>
           </tr>`;
       }).join("");

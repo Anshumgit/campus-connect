@@ -3,6 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <title>Academics | Student Dashboard</title>
+  <link rel="stylesheet" href="/common/sidebar.css">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600;700&family=DM+Serif+Display:ital@0;1&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="/dashboards/student/css/dashboard.css">
@@ -17,12 +18,15 @@
       <span class="brand-name">Campus Connect</span>
     </div>
     <nav class="nav">
-      <a href="/dashboard"                               class="nav-link">⬛ Dashboard</a>
-      <a href="/dashboards/student/profile.html"         class="nav-link">👤 Profile</a>
-      <a href="/common/events/events.html"               class="nav-link">🎉 Events</a>
-      <a href="/common/resources/resources.html"         class="nav-link">📚 Resources</a>
-      <a href="/dashboards/student/academics.html"       class="nav-link active">📊 Academics</a>
-      <a href="/dashboards/student/notifications.html"   class="nav-link">🔔 Notifications</a>
+      <a href="/dashboard"                                  class="nav-link">🏠 Dashboard</a>
+      <a href="/dashboards/student/profile.html"            class="nav-link">👤 Profile</a>
+      <a href="/common/events/events.html"                  class="nav-link">🎉 Events</a>
+      <a href="/common/resources/resources.html"            class="nav-link">📚 Resources</a>
+      <a href="/dashboards/student/academics.html"          class="nav-link active">📊 Academics</a>
+      <a href="/dashboards/student/student-courses.html"    class="nav-link">🎓 My Courses</a>
+      <a href="/dashboards/student/ai-advisor.html"         class="nav-link">🤖 AI Advisor</a>
+      <a href="/dashboards/student/student-club.html"       class="nav-link">🏆 My Club</a>
+      <a href="/dashboards/student/notifications.html"      class="nav-link">🔔 Notifications</a>
     </nav>
     <a href="/logout" class="logout-btn">🚪 Logout</a>
   </aside>
@@ -37,20 +41,19 @@
 
     <div class="acad-wrap">
 
-      <!-- TAB BAR -->
+      <!-- TAB BAR: only Attendance + Assignments -->
       <div class="tab-bar">
         <button class="tab active" onclick="showTab('attendance', this)">📊 Attendance</button>
-        <button class="tab"        onclick="showTab('performance', this)">🏆 Performance</button>
         <button class="tab"        onclick="showTab('assignments', this)">📝 Assignments</button>
-        <button class="tab"        onclick="showTab('exams',       this)">🧪 Exams</button>
-        <button class="tab"        onclick="showTab('grades',      this)">🎓 Grades</button>
       </div>
 
-      <!-- ATTENDANCE TAB -->
+      <!-- ═══════════════════════════════════
+           ATTENDANCE TAB
+      ═══════════════════════════════════ -->
       <div id="tab-attendance" class="tab-panel active card">
         <div class="card-title">📊 Attendance Overview</div>
 
-        <!-- Overall attendance bar -->
+        <!-- Overall attendance summary card -->
         <div class="overall-att-section">
           <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
             <span style="font-size:13px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.3px;">Overall Attendance</span>
@@ -60,48 +63,88 @@
             <div class="attend-fill" id="overallAttBar" style="width:0%"></div>
           </div>
           <div id="overallAttNote" class="attend-note" style="margin-top:8px;"></div>
+
+          <!-- Summary chips -->
+          <div id="overallAttChips" style="display:flex;gap:10px;flex-wrap:wrap;margin-top:14px;"></div>
         </div>
 
         <hr style="margin:20px 0;border:none;border-top:1px solid var(--border);">
 
         <!-- Per-course attendance -->
-        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
-          <div class="card-title" style="margin-bottom:0;">Per-Course Attendance</div>
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
+          <div class="card-title" style="margin-bottom:0;">Course-wise Attendance</div>
+          <span id="enrolledCourseCount" style="font-size:13px;color:var(--muted);"></span>
         </div>
         <div id="courseAttendanceList">
           <p style="color:var(--muted);">Loading course-wise attendance...</p>
         </div>
       </div>
 
-      <!-- PERFORMANCE TAB -->
-      <div id="tab-performance" class="tab-panel card" style="display:none;">
-        <div class="card-title">🏆 Overall Performance</div>
-        <div id="performanceLabel" class="perf-label">Loading...</div>
-      </div>
-
-      <!-- ASSIGNMENTS TAB -->
+      <!-- ═══════════════════════════════════
+           ASSIGNMENTS TAB
+      ═══════════════════════════════════ -->
       <div id="tab-assignments" class="tab-panel card" style="display:none;">
-        <div class="card-title">📝 Upcoming Assignments</div>
-        <ul id="assignmentList" class="item-list">
-          <li class="item-muted">Loading...</li>
-        </ul>
-      </div>
 
-      <!-- EXAMS TAB -->
-      <div id="tab-exams" class="tab-panel card" style="display:none;">
-        <div class="card-title">🧪 Upcoming Exams</div>
-        <ul id="examList" class="item-list">
-          <li class="item-muted">Loading...</li>
-        </ul>
-      </div>
+        <!-- Completion summary card -->
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;margin-bottom:20px;">
+          <div class="card-title" style="margin-bottom:0;">📝 My Assignments</div>
+          <div id="assignCompletionCard"
+            style="background:linear-gradient(135deg,#eef2ff,#e0e7ff);border:1.5px solid #c7d2fe;
+                   border-radius:14px;padding:10px 20px;display:flex;align-items:center;gap:10px;">
+            <span style="font-size:18px;">✅</span>
+            <div>
+              <div style="font-size:11px;font-weight:600;color:#4338ca;text-transform:uppercase;letter-spacing:.3px;">Assignments Completed</div>
+              <div style="font-size:20px;font-weight:800;color:#3730a3;" id="assignCompletionText">—</div>
+            </div>
+          </div>
+        </div>
 
-      <!-- GRADES TAB -->
-      <div id="tab-grades" class="tab-panel card" style="display:none;">
-        <div class="card-title">🎓 My Grades</div>
-        <div id="gradesList">Loading...</div>
-      </div>
+        <!-- Course filter -->
+        <div style="margin-bottom:16px;">
+          <select id="assignCourseFilter" onchange="filterAssignmentsByCourse()"
+            style="padding:10px 14px;border-radius:10px;border:1.5px solid var(--border);
+                   font-size:13px;font-weight:600;background:white;outline:none;min-width:200px;">
+            <option value="">📚 All Courses</option>
+          </select>
+        </div>
 
-    </div>
+        <!-- Assignment list -->
+        <div id="assignmentList">
+          <p style="color:var(--muted);">Loading assignments...</p>
+        </div>
+
+        <!-- Upload modal (hidden) -->
+        <div id="submitModal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.45);
+          z-index:1000;display:none;align-items:center;justify-content:center;">
+          <div style="background:white;border-radius:18px;padding:28px;width:90%;max-width:520px;
+            box-shadow:0 25px 60px rgba(0,0,0,.25);max-height:90vh;overflow-y:auto;">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:18px;">
+              <div style="font-size:16px;font-weight:700;" id="submitModalTitle">Submit Assignment</div>
+              <button onclick="closeSubmitModal()"
+                style="border:none;background:#f4f3f0;border-radius:8px;padding:6px 12px;cursor:pointer;">✕</button>
+            </div>
+            <input type="hidden" id="submitAssignmentId">
+            <label style="font-size:13px;font-weight:600;color:var(--muted);display:block;margin-bottom:6px;">Text Answer (optional)</label>
+            <textarea id="submitText" rows="4" placeholder="Type your answer here..."
+              style="width:100%;box-sizing:border-box;padding:12px;border-radius:10px;
+                border:1.5px solid var(--border);font-family:inherit;font-size:13px;
+                resize:vertical;outline:none;margin-bottom:14px;"></textarea>
+            <label style="font-size:13px;font-weight:600;color:var(--muted);display:block;margin-bottom:6px;">Upload File (PDF, DOC, ZIP...)</label>
+            <input type="file" id="submitFile" accept=".pdf,.doc,.docx,.ppt,.pptx,.txt,.zip,.rar"
+              style="margin-bottom:16px;font-size:13px;">
+            <button onclick="submitAssignment()"
+              style="width:100%;padding:12px;border-radius:10px;border:none;
+                background:linear-gradient(135deg,#6366f1,#8b5cf6);color:white;
+                font-weight:700;font-size:14px;cursor:pointer;">
+              📤 Submit Assignment
+            </button>
+            <p id="submitMsg" style="margin-top:10px;font-size:13px;font-weight:600;text-align:center;"></p>
+          </div>
+        </div>
+
+      </div><!-- /tab-assignments -->
+
+    </div><!-- /acad-wrap -->
   </main>
 </div>
 

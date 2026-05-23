@@ -1,6 +1,6 @@
 "use strict";
 /* ============================================================
-   club-dashboard.js  — FIXED
+   club-dashboard.js
    - /club/data  → memberCount, pendingCount, eventCount, announcementCount
    - /club/analytics → memberCount, pendingCount, upcomingEvents, recentMembers
    - /club/my-identity → username, position, club_name, uc_id
@@ -163,18 +163,47 @@ function postAnnouncement() {
    DASHBOARD STAT CARDS
    API: GET /club/data
    Returns: memberCount, pendingCount, eventCount, announcementCount
+   FIX: if pendingCount comes back as 0 or missing, cross-check
+        against /club/members/requests which is the definitive source.
 ══════════════════════════════════════════ */
 function loadDashboardData() {
   fetch("/club/data", { credentials: "include" })
     .then(r => r.json())
     .then(data => {
-      /* stat cards */
       setText("memberCount",       data.memberCount       ?? data.member_count       ?? 0);
-      setText("pendingCount",      data.pendingCount      ?? data.pending_count      ?? 0);
       setText("eventCount",        data.eventCount        ?? data.event_count        ?? 0);
       setText("announcementCount", data.announcementCount ?? data.announcement_count ?? 0);
+
+      // FIX: Try every possible field name the backend might send
+      const pendingFromData =
+        data.pendingCount     ??
+        data.pending_count    ??
+        data.pendingRequests  ??
+        data.pending_requests ??
+        null;
+
+      if (pendingFromData !== null && pendingFromData !== undefined) {
+        setText("pendingCount", pendingFromData);
+      } else {
+        // Fallback: fetch the actual requests list and count it
+        loadPendingCountFallback();
+      }
     })
-    .catch(err => console.error("[CLUB DASH] loadDashboardData:", err));
+    .catch(err => {
+      console.error("[CLUB DASH] loadDashboardData:", err);
+      loadPendingCountFallback();
+    });
+}
+
+/* Fallback: hit /club/members/requests directly to get accurate pending count */
+function loadPendingCountFallback() {
+  fetch("/club/members/requests", { credentials: "include" })
+    .then(r => r.json())
+    .then(requests => {
+      const count = Array.isArray(requests) ? requests.length : 0;
+      setText("pendingCount", count);
+    })
+    .catch(() => setText("pendingCount", 0));
 }
 
 /* ══════════════════════════════════════════

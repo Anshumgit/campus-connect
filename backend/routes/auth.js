@@ -90,12 +90,13 @@ router.post("/login", loginLimiter, async (req, res) => {
       ).catch(err => console.error("Activity log error:", err));
 
       const redirectMap = {
-        admin:     "/admin",
-        alumni:    "/alumni/dashboard",
-        faculty:   "/faculty/",
-        club_head: "/club/"
-      };
-      return res.redirect(redirectMap[user.role] || "/dashboard");
+  admin:     "/dashboards/admin/admin-dashboard.html",
+  alumni:    "/dashboards/alumni/alumni-dashboard.html",  // ← fix this
+  faculty:   "/dashboards/faculty/faculty-dashboard.html",
+  club_head: "/dashboards/club/club-dashboard.html",
+  student:   "/dashboards/student/dashboard.html"
+};
+      return res.redirect(redirectMap[user.role] || "/dashboards/student/dashboard.html");
     });
 
   } catch (e) {

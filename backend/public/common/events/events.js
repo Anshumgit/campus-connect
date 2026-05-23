@@ -90,4 +90,61 @@ const Events = (() => {
   return { loadEvents, register, loadMyEvents, cancel };
 })();
 
+/* ── Alumni Posts ── */
+async function loadAlumniPosts() {
+  try {
+const res = await fetch('/alumni/public/posts', { credentials: 'include' });
+    const posts = await res.json(); 
+
+    const container = document.getElementById('alumniPostsSection');
+    if (!container) return;
+
+    if (!posts.length) {
+      container.innerHTML = '<p style="color:#8b92a3;font-size:13px">No alumni posts yet.</p>';
+      return;
+    }
+
+    container.innerHTML = posts.map(p => {
+      const date = new Date(p.created_at).toLocaleDateString('en-IN',
+        { day: 'numeric', month: 'short', year: 'numeric' });
+      return `
+        <div style="background:#fff;border:1px solid #e2e5eb;border-left:3px solid #3b7ef8;
+                    border-radius:12px;padding:18px 20px;margin-bottom:12px">
+          <div style="font-size:10.5px;font-weight:700;color:#3b7ef8;
+                      text-transform:uppercase;letter-spacing:.06em;margin-bottom:6px">
+            Alumni Post
+          </div>
+          <div style="font-weight:700;font-size:15px;margin-bottom:4px">
+            ${escPost(p.title)}
+          </div>
+          <div style="font-size:12px;color:#8b92a3;margin-bottom:8px">
+            ${escPost(p.alumni_name)} · ${date}
+          </div>
+          ${p.description
+            ? `<div style="font-size:13px;color:#4b5263;line-height:1.6;margin-bottom:10px">
+                 ${escPost(p.description)}
+               </div>`
+            : ''}
+          ${p.image
+            ? `<img src="${p.image}" alt="Post image"
+                 style="width:100%;max-height:220px;object-fit:cover;
+                        border-radius:8px;margin-bottom:10px">`
+            : ''}
+          ${p.link
+            ? `<a href="${escPost(p.link)}" target="_blank" rel="noopener"
+                 style="font-size:13px;font-weight:600;color:#3b7ef8;text-decoration:none">
+                 🔗 View Link →
+               </a>`
+            : ''}
+        </div>`;
+    }).join('');
+  } catch (_) {}
+}
+
+function escPost(s) {
+  return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+loadAlumniPosts();
+
 window.Events = Events;
