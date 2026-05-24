@@ -12,13 +12,11 @@ const express = require("express");
 const router  = express.Router();
 const db      = require("../db");
 const auth    = require("../middleware/authMiddleware");
-const multer  = require("multer");
-const path    = require("path");
-const fs      = require("fs");
+const { upload } = require("../utils/cloudinary");
 
 router.use(auth);
-
-/* ── MULTER SETUP ── */
+/*
+// /* ── MULTER SETUP ── 
 const uploadDir = path.join(__dirname, "../public/uploads/submissions");
 if (!fs.existsSync(uploadDir)) fs.mkdirSync(uploadDir, { recursive: true });
 
@@ -29,7 +27,8 @@ const storage = multer.diskStorage({
     cb(null, `sub_${Date.now()}_${safe}`);
   }
 });
-
+*/
+/*
 const upload = multer({
   storage,
   limits: { fileSize: 20 * 1024 * 1024 },
@@ -39,6 +38,7 @@ const upload = multer({
   }
 });
 
+*/
 /* ══════════════════════════════════════════
    BROWSE ALL COURSES (student)
    FIX: old query had GROUP BY c.id but also
@@ -361,7 +361,12 @@ router.get("/:course_id/assignments", async (req, res) => {
 router.post("/submit-assignment", upload.single("file"), async (req, res) => {
   const uid = req.session.user.id;
   const { assignment_id, text_content } = req.body;
-  const file_path = req.file ? `/uploads/submissions/${req.file.filename}` : null;
+const file_path = req.file
+  ? req.file.path
+  : null;
+
+console.log("ASSIGNMENT FILE:", req.file);
+
 
   if (!assignment_id) return res.json({ success: false, message: "Assignment ID required" });
   if (!text_content?.trim() && !file_path)

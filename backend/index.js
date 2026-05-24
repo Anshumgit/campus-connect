@@ -1,5 +1,5 @@
 "use strict";
-
+const db = require("./db");
 require("dotenv").config();
 
 const express    = require("express");
@@ -35,22 +35,33 @@ app.use(rateLimit({
 
 /* ── SESSION ── */
 const sessionStoreOptions = {
-  host:     process.env.DB_HOST     || "localhost",
-  port:     parseInt(process.env.DB_PORT || "3306", 10),
-  user:     process.env.DB_USER     || "root",
+  host: process.env.DB_HOST || "localhost",
+  port: parseInt(process.env.DB_PORT || "3306", 10),
+  user: process.env.DB_USER || "root",
   password: process.env.DB_PASSWORD || "",
-  database: process.env.DB_NAME     || "minor_project",
+  database: process.env.DB_NAME || "minor_project",
+
+  // TiDB SSL
+  ssl: {
+    //minVersion: "TLSv1.2",
+    rejectUnauthorized: false
+  },
+
   createDatabaseTable: true,
   expiration: 1000 * 60 * 60 * 8,
   clearExpired: true,
   checkExpirationInterval: 1000 * 60 * 15,
+
   schema: {
     tableName: "sessions",
-    columnNames: { session_id: "session_id", expires: "expires", data: "data" }
+    columnNames: {
+      session_id: "session_id",
+      expires: "expires",
+      data: "data"
+    }
   }
 };
-
-const sessionStore = new MySQLStore(sessionStoreOptions);
+const sessionStore = new MySQLStore(sessionStoreOptions, db);
 
 app.use(session({
   key:    "campus_connect.sid",

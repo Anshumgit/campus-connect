@@ -2,12 +2,11 @@
 /* ============================================================
    routes/club.js — Complete Club Management + Invitation System
 ============================================================ */
-
+const path = require("path");
 const express = require("express");
 const router  = express.Router();
 const db      = require("../db");
-const path    = require("path");
-const fs      = require("fs");
+const { upload } = require("../utils/cloudinary");
 
 /* ── ENSURE ALL TABLES EXIST ON STARTUP ── */
 async function ensureTables() {
@@ -958,6 +957,7 @@ router.post("/polls/delete", requireClubAccess, async (req, res) => {
 /* ─────────────────────────────────────────────────────────
    GALLERY
 ───────────────────────────────────────────────────────── */
+/*
 const multer = require("multer");
 
 const galleryUpload = multer({
@@ -974,6 +974,7 @@ const galleryUpload = multer({
   }),
   limits: { fileSize: 10 * 1024 * 1024 }
 });
+*/
 
 router.get("/gallery/list", requireClubAccess, async (req, res) => {
   try {
@@ -986,7 +987,7 @@ router.get("/gallery/list", requireClubAccess, async (req, res) => {
   } catch (e) { res.json([]); }
 });
 
-router.post("/gallery/upload", requireClubAccess, galleryUpload.single("photo"), async (req, res) => {
+router.post("/gallery/upload", requireClubAccess, upload.single("photo"), async (req, res) => {
   try {
     const clubId = await getUserClubId(req.session.userId, req.session.role);
     if (!clubId || !req.file) return res.json({ success: false, message: "No club or file" });
@@ -1001,11 +1002,22 @@ router.post("/gallery/upload", requireClubAccess, galleryUpload.single("photo"),
 
 router.post("/gallery/delete", requireClubAccess, async (req, res) => {
   try {
-    const [[p]] = await db.promise().query("SELECT file_path FROM club_gallery WHERE id=?", [req.body.photo_id]);
-    if (p?.file_path) fs.unlink(p.file_path, () => {});
-    await db.promise().query("DELETE FROM club_gallery WHERE id=?", [req.body.photo_id]);
+    const [[p]] = await db.promise().query(
+      "SELECT file_path FROM club_gallery WHERE id=?",
+      [req.body.photo_id]
+    );
+
+    // Cloudinary file - no local delete needed
+
+    await db.promise().query(
+      "DELETE FROM club_gallery WHERE id=?",
+      [req.body.photo_id]
+    );
+
     res.json({ success: true });
-  } catch (e) { res.status(500).json({ success: false }); }
+  } catch (e) {
+    res.status(500).json({ success: false });
+  }
 });
 
 /* ─────────────────────────────────────────────────────────

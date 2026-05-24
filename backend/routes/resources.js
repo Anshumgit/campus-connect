@@ -2,10 +2,8 @@ const express = require("express");
 const router = express.Router();
 const db = require("../db");
 const auth = require("../middleware/authMiddleware");
-const multer = require("multer");
-const path = require("path");
-const fs = require("fs");
-
+const { upload } = require("../utils/cloudinary");
+/*
 // Ensure upload directory exists
 const uploadDir = path.join(__dirname, "../public/uploads");
 if (!fs.existsSync(uploadDir)) {
@@ -36,7 +34,7 @@ const upload = multer({
     cb(null, allowed.includes(file.mimetype));
   }
 });
-
+*/
 /* ── GET RESOURCES ── */
 router.get("/", auth, async (req, res) => {
   const { search, semester, type } = req.query;
@@ -71,36 +69,25 @@ router.get("/", auth, async (req, res) => {
 router.get("/download/:id", auth, async (req, res) => {
   try {
     const id = parseInt(req.params.id);
-    if (isNaN(id)) {
-      return res.status(400).send("Invalid ID");
-    }
-    
+
     const [[r]] = await db.promise().query(
-      "SELECT * FROM resources WHERE id=?", 
+      "SELECT * FROM resources WHERE id=?",
       [id]
     );
-    
+
     if (!r) {
       return res.status(404).send("Resource not found");
     }
 
-    // ✅ FIXED: Use absolute path
-    const filePath = path.join(__dirname, "../public", r.file_path);
-    
-    if (!fs.existsSync(filePath)) {
-      return res.status(404).send("File not found on server");
-    }
-
-    // Increment download count (fire-and-forget)
-    db.promise().query(
-      "UPDATE resources SET downloads = downloads + 1 WHERE id=?", 
+    await db.promise().query(
+      "UPDATE resources SET downloads = downloads + 1 WHERE id=?",
       [id]
-    ).catch(err => console.error("Download count update failed:", err));
+    );
 
-    res.download(filePath);
-  } catch (e) { 
-    console.error("DOWNLOAD ERROR:", e); 
-    res.status(500).send(e.message); 
+    return res.redirect(r.file_path);
+  } catch (e) {
+    console.error("DOWNLOAD ERROR:", e);
+    res.status(500).send(e.message);
   }
 });
 
@@ -178,8 +165,10 @@ router.post("/upload", auth, (req, res, next) => {
   if (!title) {
     return res.json({ success: false, message: "Title required" });
   }
-  
+  console.log("FILE DATA:", req.file);
   try {
+
+    
     await db.promise().query(
       "INSERT INTO resources (title, subject, department, semester, type, file_path, uploaded_by) VALUES (?,?,?,?,?,?,?)",
       [
@@ -188,7 +177,7 @@ router.post("/upload", auth, (req, res, next) => {
         department||null, 
         semester||null, 
         type||"Notes",
-        "uploads/" + req.file.filename, 
+        req.file.path, 
         req.session.user.id
       ]
     );
